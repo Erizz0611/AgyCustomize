@@ -1,0 +1,66 @@
+agy-customize Dual License (Closed-Core Binary + MIT Theme & UI Engine)
+
+================================================================================
+PART 1 — PREBUILT BINARIES (bin/*)
+Proprietary / Freeware License — Copyright (c) 2026 Hoseki (H0S3K1)
+================================================================================
+
+All compiled executable binaries distributed in this repository (including
+bin/agy-customize-darwin-arm64, bin/agy-customize-linux-x86_64,
+bin/agy-customize-linux-aarch64, and bin/agy-customize-win-x86_64.exe) and their
+underlying server/daemon implementation are the proprietary property of Hoseki
+(H0S3K1). All rights reserved.
+
+Grant of Use:
+You are granted a non-exclusive, non-transferable, revocable license to download
+and execute the unmodified binaries free of charge for personal or internal use
+with Antigravity.
+
+Restrictions:
+1. You may NOT decompile, disassemble, reverse-engineer, or attempt to extract
+   source code from the compiled binaries, except where explicitly permitted by
+   applicable mandatory law.
+2. You may NOT modify, rebrand, sell, sublicense, rent, lease, or commercially
+   redistribute the binaries, nor bundle them into a commercial product or paid
+   service, without prior written permission from Hoseki (H0S3K1).
+3. You may redistribute unmodified copies strictly as part of non-commercial
+   community forks of this repository, provided this LICENSE file and copyright
+   notices remain intact.
+
+================================================================================
+PART 2 — THEMES, JS/CSS ENGINE, SCRIPTS & DOCS
+MIT License — Copyright (c) 2026 Hoseki (H0S3K1)
+(engine/, themes/, scripts/, references/, SKILL.md, README.md)
+================================================================================
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+the non-binary theme, JavaScript/CSS UI, script, and documentation files in
+this repository (the "Open UI Assets"), to deal in the Open UI Assets without
+restriction, including without limitation the rights to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the Open UI
+Assets, and to permit persons to whom they are furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Open UI Assets.
+
+Attribution Notice:
+Portions of engine/core.js, installation scripts, and schema documentation
+incorporate prior MIT-licensed work by Antigravity Custom Theme Contributors
+(Copyright (c) 2026 Antigravity Custom Theme Contributors).
+
+================================================================================
+PART 3 — WALLPAPER ARTWORK & DISCLAIMER
+================================================================================
+
+Any included sample character illustration (such as Furina Halloween artwork)
+remains the property of its respective artist/copyright holder and is provided
+strictly for non-commercial personal customization.
+
+THE SOFTWARE AND BINARIES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.

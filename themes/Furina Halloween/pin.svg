@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="fh-p-wing" x1="20" y1="256" x2="492" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="48%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+    <radialGradient id="fh-p-pump" cx="46%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </radialGradient>
+  </defs>
+  <!-- Sweeping scalloped Halloween bat-and-ribbon wings -->
+  <path d="M 176 206 C 118 168, 56 178, 18 220 C 48 238, 76 246, 108 252 C 70 262, 42 280, 32 308 C 80 308, 128 294, 176 288 Z" fill="url(#fh-p-wing)" stroke="#e0f2fe" stroke-width="6.5" stroke-linejoin="round"/>
+  <path d="M 336 206 C 394 168, 456 178, 494 220 C 464 238, 436 246, 404 252 C 442 262, 470 280, 480 308 C 432 308, 384 294, 336 288 Z" fill="url(#fh-p-wing)" stroke="#e0f2fe" stroke-width="6.5" stroke-linejoin="round"/>
+  <!-- Golden crescent crown behind clasp -->
+  <path d="M 218 82 A 96 96 0 1 1 294 82 A 76 76 0 1 0 218 82 Z" fill="#fde047" stroke="#fef9c3" stroke-width="4"/>
+  <!-- Deep cobalt medallion ring -->
+  <circle cx="256" cy="256" r="108" fill="#060d24" stroke="#fbbf24" stroke-width="12"/>
+  <circle cx="256" cy="256" r="88" stroke="#60a5fa" stroke-opacity="0.7" stroke-width="4" stroke-dasharray="14 10"/>
+  <!-- Glowing carved Jack-o'-Lantern cameo centerpiece -->
+  <path d="M 248 182 L 256 162 L 270 168 L 262 184 Z" fill="#84cc16" stroke="#fef9c3" stroke-width="3.5"/>
+  <ellipse cx="256" cy="260" rx="74" ry="64" fill="url(#fh-p-pump)" stroke="#fef9c3" stroke-width="6.5"/>
+  <path d="M 216 248 L 238 228 L 244 252 Z M 296 248 L 274 228 L 268 252 Z M 256 258 L 266 272 L 246 272 Z" fill="#fef9c3"/>
+  <path d="M 214 282 Q 256 308 298 282 L 288 296 L 272 288 L 256 300 L 240 288 L 224 296 Z" fill="#fef9c3"/>
+</svg>

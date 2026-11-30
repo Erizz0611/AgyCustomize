@@ -1,0 +1,16 @@
+# Rust source & build artifacts (closed-core binary distribution)
+src/
+Cargo.toml
+Cargo.lock
+target/
+
+# Runtime outputs
+dist/
+daemon.log
+daemon.pid
+theme_config.json
+silent-start.vbs
+
+# OS junk
+.DS_Store
+Thumbs.db

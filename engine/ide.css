@@ -1,0 +1,604 @@
+/* Antigravity IDE Live-Synced Stylesheet (Zero Live Blur, Balanced 5-SVG Ornaments) */
+
+.monaco-workbench {
+  --panel-radius: 24px;
+  --widget-radius: 14px;
+  --input-radius: 12px;
+  --item-radius: 6px;
+  --panel-gap: 6px;
+  --panel-top: 6px;
+  background-size: cover !important;
+  background-position: var(--agy-bg-pos, center center) !important;
+  background-repeat: no-repeat !important;
+  background-color: rgba(10, 15, 28, 0.5) !important;
+  background-image: var(--agy-wb-bg, var(--img-0)) !important;
+}
+
+/* 1. Transparent inner surfaces */
+.part.sidebar .content,
+.part.auxiliarybar .content,
+.editor-container,
+.monaco-editor,
+.monaco-editor .margin,
+.monaco-editor-background,
+.tab,
+.monaco-list-row,
+.tabs-container,
+.title.tabs,
+.pane-header,
+.terminal-outer-container,
+.terminal-wrapper,
+.pane-body.terminal-wrapper,
+.part.auxiliarybar .monaco-list-row,
+.part.auxiliarybar .pane-header,
+.part.activitybar .composite-bar,
+.monaco-workbench :is(.part.auxiliarybar, [data-testid="agent-embed"]) :is(.bg-background, .bg-muted, .border-background, [data-testid="subagent-tab-sidebar"], [data-testid="terminal-tab-surface"]) {
+  background-color: transparent !important;
+}
+
+/* 2. Glass panel surfaces (Zero Live Blur) */
+.part.sidebar,
+.part.panel.bottom,
+.part.auxiliarybar,
+.part.statusbar,
+.part.titlebar,
+.part.activitybar {
+  background-color: var(--agy-panel-bg, rgba(10, 15, 28, 0.72)) !important;
+  backdrop-filter: none !important;
+}
+
+.part.editor {
+  background-color: var(--agy-editor-bg, rgba(10, 15, 28, 0.78)) !important;
+  backdrop-filter: none !important;
+}
+
+/* 3. Rounded floating panel geometry */
+.part.sidebar,
+.part.auxiliarybar {
+  margin: var(--panel-top) var(--panel-gap) 12px !important;
+  padding: 0 0 var(--panel-gap) !important;
+  border-radius: var(--panel-radius) !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.part.sidebar {
+  max-height: calc(100% - 10px) !important;
+  border-top: 1px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  border-right: 2px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+}
+
+.part.sidebar .content {
+  width: 100% !important;
+  overflow: hidden !important;
+  margin-left: 4px !important;
+  border-radius: 16px !important;
+  border-top: 1px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  box-shadow: 0 -15px 40px -10px var(--agy-glow, rgba(167, 139, 250, 0.25)) !important;
+}
+
+.part.editor {
+  margin: var(--panel-top) var(--panel-gap) 0 !important;
+  padding: 0 0 var(--panel-gap) !important;
+  border-radius: var(--panel-radius) !important;
+  overflow: hidden !important;
+  position: relative !important;
+  border-top: 2px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  border-left: 2px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  border-right: 2px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  max-height: calc(100% - var(--panel-top) - 2px) !important;
+}
+
+.part.panel.bottom {
+  margin: 0 var(--panel-gap) !important;
+  border-radius: var(--panel-radius) !important;
+  position: relative !important;
+  border-top: 1px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  border-left: 1px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  border-right: 1px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+}
+
+.part.auxiliarybar {
+  border-top: 1px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  border-left: 2px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  max-height: calc(100% - 8px) !important;
+}
+
+.part.auxiliarybar .content {
+  border-radius: var(--panel-radius) !important;
+}
+
+.part.activitybar {
+  width: 54px !important;
+}
+
+.part.activitybar .composite-bar {
+  border-radius: 9999px;
+  padding: 8px 3px !important;
+}
+
+.monaco-scrollable-element > .scrollbar.vertical {
+  background-color: rgba(15, 23, 42, 0.1) !important;
+  z-index: 100 !important;
+  opacity: 1 !important;
+}
+
+/* SVG accents */
+:root[data-agy-corner="1"] .part.editor::before,
+:root[data-agy-corner="1"] .part.panel.bottom::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  background-image: var(--agy-corner-tl, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.88;
+  pointer-events: none;
+  z-index: 20;
+}
+
+:root[data-agy-ornament="1"] .part.sidebar::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 34px;
+  width: 30px;
+  height: 30px;
+  background-image: var(--agy-ornament, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 20;
+}
+
+:root[data-agy-watermark="1"] .part.editor::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  width: 112px;
+  height: 112px;
+  background-image: var(--agy-watermark, none);
+  background-size: contain;
+  background-position: bottom right;
+  background-repeat: no-repeat;
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Custom App & Welcome Logos */
+:root[data-agy-logo="1"] .monaco-workbench .jetski-logo {
+  background-image: var(--agy-logo, none) !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  filter: drop-shadow(0 4px 14px var(--agy-glow, rgba(167, 139, 250, 0.35)));
+}
+
+:root[data-agy-logo="1"] .monaco-workbench [data-testid="home-greeting"] .home-greeting-mark {
+  opacity: 0.96 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background-image: var(--agy-logo, none) !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 14px var(--agy-glow, rgba(167, 139, 250, 0.35))) !important;
+}
+
+:root[data-agy-logo="1"] .monaco-workbench [data-testid="home-greeting"] svg.home-greeting-mark > *,
+:root[data-agy-logo="1"] .monaco-workbench :is([data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-header-logo"], .ripple-container) > svg > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+:root[data-agy-logo="1"] .monaco-workbench [data-testid="home-greeting"] .home-greeting-title {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  font-weight: 500 !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88), 0 0 18px var(--agy-glow, rgba(167, 139, 250, 0.35)), 0 0 8px rgba(255, 255, 255, 0.42) !important;
+}
+
+:root[data-agy-logo="1"] .monaco-workbench :is([data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-header-logo"], .ripple-container) > svg {
+  background-image: var(--agy-logo, none) !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+/* 4. Interactive highlights & tabs */
+.part.sidebar .monaco-list-row {
+  border-radius: var(--item-radius) !important;
+  width: calc(100% - 8px) !important;
+}
+
+.monaco-list-row:hover {
+  background-color: var(--agy-hover-bg, rgba(167, 139, 250, 0.14)) !important;
+  border: 1px solid var(--agy-ai-border, rgba(180, 220, 255, 0.24)) !important;
+}
+
+.monaco-list-row.selected {
+  border: 1px dashed var(--agy-border, rgba(167, 139, 250, 0.45)) !important;
+  box-shadow: 0 0 10px var(--agy-glow, rgba(167, 139, 250, 0.25)) !important;
+  background-color: var(--agy-selected-bg, rgba(167, 139, 250, 0.18)) !important;
+}
+
+.tab {
+  margin: 0 !important;
+  border-radius: var(--item-radius) var(--item-radius) 0 0 !important;
+  border-color: var(--agy-ai-border, rgba(180, 220, 255, 0.22)) !important;
+}
+
+.tab.active {
+  color: var(--agy-primary, #a78bfa) !important;
+  box-shadow: 0 0 10px var(--agy-glow, rgba(167, 139, 250, 0.25)) !important;
+  background-color: var(--agy-hover-bg, rgba(167, 139, 250, 0.12)) !important;
+  border-bottom: 2px solid var(--agy-primary, #a78bfa) !important;
+}
+
+.tab.active .label-name,
+.tab.active .codicon {
+  color: var(--agy-primary, #a78bfa) !important;
+}
+
+.editor-group-container {
+  margin: 0 !important;
+}
+
+.editor-group-container:not(:last-child) {
+  margin-right: var(--panel-gap) !important;
+  border-right: 1px solid var(--agy-ai-border, rgba(180, 220, 255, 0.22)) !important;
+}
+
+/* 5. Floating popups & dialogs */
+.monaco-hover,
+.quick-input-widget,
+.monaco-dialog-box,
+.suggest-widget {
+  background-color: var(--agy-modal-bg, rgba(10, 15, 28, 0.94)) !important;
+  color: #f8fafc !important;
+  border: 1px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 12px var(--agy-glow, rgba(167, 139, 250, 0.25)) !important;
+  backdrop-filter: none !important;
+}
+
+.monaco-hover {
+  border-radius: 10px !important;
+  background-image: var(--agy-corner-tl, none), var(--agy-corner-br, none) !important;
+  background-position: left 2px top 2px, right 2px bottom 2px !important;
+  background-size: 11px 11px, 11px 11px !important;
+  background-repeat: no-repeat !important;
+  padding: 2px 6px !important;
+}
+
+.monaco-hover *,
+.quick-input-widget .monaco-list-row,
+.monaco-dialog-box {
+  color: #f8fafc !important;
+}
+
+.quick-input-widget,
+.monaco-dialog-box {
+  border-radius: var(--widget-radius) !important;
+  background-image: var(--agy-corner-tl, none), var(--agy-corner-br, none), var(--agy-watermark, none) !important;
+  background-position: left 4px top 4px, right 4px bottom 4px, right 10px bottom 10px !important;
+  background-size: 16px 16px, 16px 16px, 56px 56px !important;
+  background-repeat: no-repeat !important;
+}
+
+.suggest-widget .monaco-list-row.focused,
+.suggest-widget .monaco-list-row.selected,
+.quick-input-widget .monaco-list-row.focused {
+  background-color: var(--agy-selected-bg, rgba(167, 139, 250, 0.22)) !important;
+  border: 1px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  border-radius: 6px !important;
+}
+
+.action-label.codicon-split-horizontal,
+.action-label.codicon-arrow-left,
+.action-label.codicon-arrow-right,
+.action-label.codicon-history {
+  display: none !important;
+}
+
+/* 6. Editor active line & line numbers */
+.monaco-editor .current-line,
+.monaco-editor .current-line-margin {
+  background-color: transparent !important;
+  background: transparent !important;
+}
+
+.monaco-editor .current-line {
+  border: 1px dashed var(--agy-border, rgba(167, 139, 250, 0.45)) !important;
+  box-shadow: 0 2px 8px var(--agy-glow, rgba(167, 139, 250, 0.22)) !important;
+}
+
+.monaco-editor .line-numbers {
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-weight: 600 !important;
+}
+
+.monaco-editor .current-line ~ .line-numbers,
+.monaco-editor .line-numbers.active-line-number {
+  border: none !important;
+  color: var(--agy-primary, #a78bfa) !important;
+  font-weight: 700 !important;
+  text-shadow: 0 0 8px var(--agy-glow, rgba(167, 139, 250, 0.55)) !important;
+}
+
+/* 7. Headers, text contrast & activity bar */
+.part.sidebar .monaco-list-row,
+.part.sidebar .monaco-icon-label .label-name,
+.part.panel.bottom .composite.title .action-label,
+.part.editor .tab:not(.active) .label-name,
+.part.statusbar {
+  color: rgba(248, 250, 252, 0.92) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.pane-header h3,
+.pane-header .title,
+.sidebar .composite.title h2 {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.pane-header .actions-container .codicon,
+.sidebar .composite.title .actions-container .codicon,
+.part.activitybar .action-label.codicon {
+  color: rgba(255, 255, 255, 0.88) !important;
+  transition: color 0.15s ease;
+}
+
+.part.activitybar .action-item.checked .action-label.codicon,
+.pane-header .actions-container .codicon:hover,
+.sidebar .composite.title .actions-container .codicon:hover,
+.part.activitybar .action-item:hover .action-label.codicon {
+  color: var(--agy-primary, #a78bfa) !important;
+  text-shadow: 0 0 8px var(--agy-glow, rgba(167, 139, 250, 0.45));
+}
+
+.part.activitybar .active-item-indicator::before {
+  border-left-color: var(--agy-primary, #a78bfa) !important;
+}
+
+.part.activitybar .action-item .badge,
+.monaco-workbench .activitybar .action-item .badge,
+.monaco-workbench .activitybar .action-item .badge .badge-content,
+.part.activitybar .action-item .badge .badge-content {
+  background-color: var(--agy-primary, #a78bfa) !important;
+}
+
+.monaco-workbench .activitybar .action-item .badge .badge-content,
+.part.activitybar .action-item .badge .badge-content {
+  color: var(--agy-badge-ink, #0a0f1c) !important;
+  font-weight: 700 !important;
+  font-size: 9px !important;
+}
+
+.decorationsOverviewRuler {
+  z-index: 10 !important;
+  opacity: 1 !important;
+}
+
+/* 8. Agent chat panel */
+:root {
+  --background: transparent !important;
+  --vscode-sideBar-background: transparent !important;
+  --vscode-editor-background: transparent !important;
+  --vscode-input-background: var(--agy-input-solid, rgba(15, 23, 42, 0.65)) !important;
+  --ide-task-section-background: transparent !important;
+}
+
+.monaco-workbench [data-testid="user-input-step"] {
+  position: relative !important;
+  padding-top: 14px !important;
+  padding-bottom: 8px !important;
+}
+
+.monaco-workbench [data-testid="user-input-step"] div:has(> [data-testid="user-message-bubble"]) {
+  position: relative !important;
+  background: var(--agy-bubble-frame, linear-gradient(135deg, rgba(167, 139, 250, 0.7), rgba(147, 197, 253, 0.52))) !important;
+  border-radius: 14px !important;
+  padding: 1.2px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px var(--agy-bubble-glow, rgba(167, 139, 250, 0.25)) !important;
+  overflow: visible !important;
+}
+
+:root[data-agy-bubble-pin="1"] .monaco-workbench [data-testid="user-input-step"] div:has(> [data-testid="user-message-bubble"])::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 20px;
+  background-image: var(--agy-bubble-pin, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 26;
+}
+
+.monaco-workbench [data-testid="user-message-bubble"] {
+  position: relative !important;
+  background-color: transparent !important;
+  background-image:
+    var(--agy-bubble-divider, none),
+    var(--agy-bubble-corner-tl, none),
+    var(--agy-bubble-corner-br, none),
+    var(--agy-bubble-bg, linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(10, 15, 28, 0.94))) !important;
+  background-position: center bottom -28px, left 4px top 4px, right 4px bottom 4px, 0 0 !important;
+  background-size: 76px 76px, 22px 22px, 22px 22px, 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border-radius: 13px !important;
+  border: var(--agy-bubble-inner-border, 1px solid rgba(255, 255, 255, 0.12)) !important;
+  color: var(--agy-bubble-text, #f8fafc) !important;
+  padding: 10px 16px 12px !important;
+  overflow: visible !important;
+}
+
+.monaco-workbench [data-testid="user-message-bubble"] * {
+  color: var(--agy-bubble-text, #f8fafc) !important;
+}
+
+:root[data-agy-bubble-ornament="1"] .monaco-workbench [data-testid="user-message-bubble"]::after {
+  content: "";
+  position: absolute;
+  top: var(--agy-sticker-top, -16px);
+  right: var(--agy-sticker-right, -10px);
+  width: calc(var(--agy-sticker-w, 44px) * 0.82);
+  height: calc(var(--agy-sticker-h, 44px) * 0.82);
+  background-image: var(--agy-bubble-ornament, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.monaco-workbench [data-testid="planner-response-text"] {
+  position: relative !important;
+  background-color: transparent !important;
+  background-image:
+    var(--agy-divider, none),
+    var(--agy-corner-tl, none),
+    var(--agy-corner-br, none),
+    var(--agy-watermark, none),
+    var(--agy-ai-bg, linear-gradient(145deg, rgba(15, 23, 42, 0.84), rgba(10, 15, 28, 0.92))) !important;
+  background-position: center bottom -32px, left 4px top 4px, right 4px bottom 4px, right 10px bottom 10px, 0 0 !important;
+  background-size: 80px 80px, 24px 24px, 24px 24px, 76px 76px, 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 1px solid var(--agy-ai-border, rgba(180, 220, 255, 0.2)) !important;
+  border-radius: 14px !important;
+  padding: 14px 16px 18px !important;
+  margin-top: 12px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42), 0 0 10px var(--agy-glow, rgba(167, 139, 250, 0.2)) !important;
+  overflow: visible !important;
+}
+
+:root[data-agy-ornament="1"] .monaco-workbench [data-testid="planner-response-text"]::after {
+  content: "";
+  position: absolute;
+  top: var(--agy-sticker-top, -18px);
+  right: var(--agy-sticker-right, -12px);
+  width: calc(var(--agy-sticker-w, 44px) * 0.86);
+  height: calc(var(--agy-sticker-h, 44px) * 0.86);
+  background-image: var(--agy-ornament, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 25;
+}
+
+:root[data-agy-user-av="1"] .monaco-workbench [data-testid="user-input-step"] {
+  padding-right: calc(var(--agy-av-size, 32px) + 10px) !important;
+}
+
+:root[data-agy-user-av="1"] .monaco-workbench [data-testid="user-input-step"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  width: var(--agy-av-size, 32px);
+  height: var(--agy-av-size, 32px);
+  border-radius: var(--agy-av-rad, 50%);
+  background-image: var(--agy-user-av, none);
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid var(--agy-primary, #a78bfa);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 0 8px var(--agy-glow, rgba(167, 139, 250, 0.25));
+  pointer-events: none;
+  z-index: 2;
+}
+
+:root[data-agy-agent-av="1"] .monaco-workbench [data-testid="planner-response-text"] {
+  padding-left: calc(var(--agy-av-size, 32px) + 22px) !important;
+  min-height: calc(var(--agy-av-size, 32px) + 22px) !important;
+}
+
+:root[data-agy-agent-av="1"] .monaco-workbench [data-testid="planner-response-text"]::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: calc(var(--agy-av-size, 32px) - 2px);
+  height: calc(var(--agy-av-size, 32px) - 2px);
+  border-radius: var(--agy-av-rad, 50%);
+  background-image: var(--agy-agent-av, none);
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid var(--agy-secondary, #93c5fd);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 0 8px var(--agy-secondary-glow, rgba(147, 197, 253, 0.22));
+  pointer-events: none;
+  z-index: 2;
+}
+
+:root[data-agy-ornament="1"] .monaco-workbench [data-testid="agent-input-box"] {
+  padding-top: 14px !important;
+}
+
+.monaco-workbench .chat-input-container,
+.monaco-workbench [data-testid="chat-input-container"] {
+  position: relative !important;
+  background-color: transparent !important;
+  background-image:
+    var(--agy-divider, none),
+    var(--agy-corner-tl, none),
+    var(--agy-corner-br, none),
+    var(--agy-watermark, none),
+    var(--agy-input-bg, linear-gradient(145deg, rgba(15, 23, 42, 0.86), rgba(10, 15, 28, 0.92))) !important;
+  background-position: center bottom -32px, left 4px top 4px, right 4px bottom 4px, right 10px bottom 10px, 0 0 !important;
+  background-size: 82px 82px, 24px 24px, 24px 24px, 76px 76px, 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border-radius: var(--widget-radius) !important;
+  border: 1.5px solid var(--agy-border, rgba(180, 220, 255, 0.36)) !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48), 0 0 14px var(--agy-glow, rgba(167, 139, 250, 0.25)) !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+}
+
+:root[data-agy-ornament="1"] .monaco-workbench .chat-input-container::before,
+:root[data-agy-ornament="1"] .monaco-workbench [data-testid="chat-input-container"]::before {
+  content: "";
+  position: absolute;
+  top: var(--agy-sticker-top, -18px);
+  right: var(--agy-sticker-right, -12px);
+  width: var(--agy-sticker-w, 44px);
+  height: var(--agy-sticker-h, 44px);
+  background-image: var(--agy-ornament, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 30;
+}
+
+:root[data-agy-pin="1"] .monaco-workbench .chat-input-container::after,
+:root[data-agy-pin="1"] .monaco-workbench [data-testid="chat-input-container"]::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  background-image: var(--agy-pin, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 29;
+}
+
+.monaco-workbench [data-testid="queued-messages-card"] {
+  background: var(--agy-card-bg, rgba(15, 23, 42, 0.84)) !important;
+  border: 1px solid var(--agy-border, rgba(180, 220, 255, 0.3)) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38), 0 0 10px var(--agy-glow, rgba(167, 139, 250, 0.2)) !important;
+  backdrop-filter: none !important;
+}

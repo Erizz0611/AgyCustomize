@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <g opacity="0.12">
+    <!-- Moonlit astrolabe rings -->
+    <circle cx="256" cy="256" r="222" stroke="#60a5fa" stroke-width="6"/>
+    <circle cx="256" cy="256" r="196" stroke="#fbbf24" stroke-width="4" stroke-dasharray="18 12" stroke-linecap="round"/>
+    <circle cx="256" cy="256" r="132" stroke="#93c5fd" stroke-width="2.8"/>
+    <!-- Waxing crescent moon & 4-point hydro stars -->
+    <path d="M 164 88 A 92 92 0 1 0 288 212 A 72 72 0 1 1 164 88 Z" fill="#fbbf24" fill-opacity="0.72"/>
+    <path d="M 382 108 L 392 134 L 418 144 L 392 154 L 382 180 L 372 154 L 346 144 L 372 134 Z" fill="#93c5fd"/>
+    <!-- Flying Halloween bat silhouette -->
+    <path d="M 148 168 C 166 150, 184 154, 198 172 C 212 154, 230 150, 248 168 C 228 164, 212 172, 198 188 C 184 172, 168 164, 148 168 Z" fill="#60a5fa"/>
+    <!-- Silhouetted witch hat & pumpkin watermark emblem -->
+    <path d="M 134 278 L 210 152 L 266 130 L 318 278 Z" stroke="#93c5fd" stroke-width="6" stroke-linejoin="round"/>
+    <ellipse cx="256" cy="284" rx="134" ry="30" stroke="#93c5fd" stroke-width="6"/>
+    <ellipse cx="256" cy="364" rx="68" ry="56" stroke="#fbbf24" stroke-width="6"/>
+    <path d="M 224 354 L 240 340 L 244 356 Z M 288 354 L 272 340 L 268 356 Z M 224 382 Q 256 402 288 382" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Rising hydro soap bubbles -->
+    <circle cx="116" cy="348" r="28" stroke="#38bdf8" stroke-width="4.5"/>
+    <circle cx="404" cy="332" r="34" stroke="#a78bfa" stroke-width="4.5"/>
+    <circle cx="378" cy="240" r="18" stroke="#93c5fd" stroke-width="3.5"/>
+  </g>
+</svg>

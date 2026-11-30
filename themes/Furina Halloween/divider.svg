@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="fh-d-l" x1="16" y1="256" x2="216" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0"/>
+      <stop offset="38%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="fh-d-r" x1="496" y1="256" x2="296" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0"/>
+      <stop offset="38%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <radialGradient id="fh-d-pump" cx="46%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="52%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </radialGradient>
+  </defs>
+  <!-- Sweeping symmetrical cobalt-to-amber ribbon blades -->
+  <path d="M 16 256 C 72 246, 134 226, 206 246 L 198 256 L 206 266 C 134 286, 72 266, 16 256 Z" fill="url(#fh-d-l)" fill-opacity="0.30"/>
+  <path d="M 16 256 C 74 244, 138 228, 204 246 L 196 256 L 204 266 C 138 284, 74 268, 16 256 Z" stroke="url(#fh-d-l)" stroke-width="3.8" stroke-linejoin="miter"/>
+  <path d="M 496 256 C 440 246, 378 226, 306 246 L 314 256 L 306 266 C 378 286, 440 266, 496 256 Z" fill="url(#fh-d-r)" fill-opacity="0.30"/>
+  <path d="M 496 256 C 438 244, 374 228, 308 246 L 316 256 L 308 266 C 374 284, 438 268, 496 256 Z" stroke="url(#fh-d-r)" stroke-width="3.8" stroke-linejoin="miter"/>
+  <!-- Upper & lower hydro filigree curls -->
+  <path d="M 92 232 C 122 206, 168 206, 198 234" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 114 282 C 144 302, 178 298, 200 278" stroke="#fbbf24" stroke-opacity="0.88" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 420 232 C 390 206, 344 206, 314 234" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 398 282 C 368 302, 334 298, 312 278" stroke="#fbbf24" stroke-opacity="0.88" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Flanking violet-diamond clasps & soap bubbles -->
+  <path d="M 152 238 L 168 256 L 152 274 L 136 256 Z" fill="#a78bfa" stroke="#fde047" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M 360 238 L 376 256 L 360 274 L 344 256 Z" fill="#a78bfa" stroke="#fde047" stroke-width="3" stroke-linejoin="miter"/>
+  <circle cx="98" cy="256" r="10" fill="#38bdf8" fill-opacity="0.35" stroke="#e0f2fe" stroke-width="2.6"/>
+  <circle cx="414" cy="256" r="10" fill="#38bdf8" fill-opacity="0.35" stroke="#e0f2fe" stroke-width="2.6"/>
+  <!-- Center halo ring + 8-point star + glowing Jack-o'-Lantern jewel -->
+  <circle cx="256" cy="256" r="56" stroke="#60a5fa" stroke-opacity="0.65" stroke-width="3" stroke-dasharray="10 8"/>
+  <path d="M 256 190 L 270 242 L 322 256 L 270 270 L 256 322 L 242 270 L 190 256 L 242 242 Z" fill="#38bdf8" fill-opacity="0.82" stroke="#e0f2fe" stroke-width="2.8" transform="rotate(45 256 256)"/>
+  <ellipse cx="256" cy="256" rx="34" ry="29" fill="url(#fh-d-pump)" stroke="#fef9c3" stroke-width="3.8"/>
+  <path d="M 238 251 L 248 242 L 250 252 Z M 274 251 L 264 242 L 262 252 Z" fill="#fef9c3"/>
+  <path d="M 239 266 Q 256 277 273 266 L 268 271 L 262 267 L 256 273 L 250 267 L 244 271 Z" fill="#fef9c3"/>
+</svg>

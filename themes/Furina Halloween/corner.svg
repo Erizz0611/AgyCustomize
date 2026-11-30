@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="fh-c-frame" x1="28" y1="28" x2="468" y2="468" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="28%" stop-color="#fbbf24"/>
+      <stop offset="68%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="fh-c-arm" x1="88" y1="88" x2="404" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="52%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="fh-c-moon" x1="92" y1="88" x2="188" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="52%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <radialGradient id="fh-c-pumpkin" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="55%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </radialGradient>
+  </defs>
+  <!-- Double-beveled cobalt & amber outer L-lance frame -->
+  <path d="M 38 484 L 30 434 L 30 112 C 30 56, 56 30, 112 30 L 434 30 L 484 38 L 434 46 L 118 46 C 68 46, 46 68, 46 118 L 46 434 Z" fill="url(#fh-c-frame)"/>
+  <!-- Corner hydro-star finial -->
+  <path d="M 18 18 L 62 34 L 44 44 L 34 62 Z" fill="#fde047" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="miter"/>
+  <!-- Outer specular hairline -->
+  <path d="M 38 424 L 38 114 C 38 64, 64 38, 114 38 L 424 38" stroke="#ffffff" stroke-opacity="0.52" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Trailing hydro ribbon scrollwork arms -->
+  <path d="M 226 78 C 254 78, 266 64, 294 64 L 388 76 L 418 82 L 388 88 L 294 82 C 266 82, 254 92, 226 92 C 216 92, 212 85, 226 78 Z" fill="url(#fh-c-arm)"/>
+  <path d="M 78 226 C 78 254, 64 266, 64 294 L 76 388 L 82 418 L 88 388 L 82 294 C 82 266, 92 254, 92 226 C 92 216, 85 212, 78 226 Z" fill="url(#fh-c-arm)"/>
+  <!-- Golden filigree tendrils -->
+  <path d="M 222 85 C 198 85, 190 62, 168 58" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 85 222 C 85 198, 62 190, 58 168" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Moonlit Halloween Medallion at (142, 142) -->
+  <circle cx="142" cy="142" r="68" fill="#07102a" fill-opacity="0.78" stroke="#fbbf24" stroke-width="3.8"/>
+  <circle cx="142" cy="142" r="56" stroke="#60a5fa" stroke-width="3" stroke-dasharray="12 9" stroke-linecap="round"/>
+  <!-- Waxing golden crescent -->
+  <path d="M 142 90 A 48 48 0 1 0 182 172 A 36 36 0 1 1 142 90 Z" fill="url(#fh-c-moon)" stroke="#fef9c3" stroke-width="2.4"/>
+  <!-- Mini glowing Jack-o'-Lantern gem nestled in crescent -->
+  <path d="M 164 114 L 169 102 L 176 105 L 171 116 Z" fill="#84cc16" stroke="#fde047" stroke-width="1.6"/>
+  <ellipse cx="164" cy="144" rx="28" ry="24" fill="url(#fh-c-pumpkin)" stroke="#fde047" stroke-width="2.6"/>
+  <path d="M 150 139 L 157 132 L 160 140 Z M 178 139 L 171 132 L 168 140 Z" fill="#fef08a"/>
+  <path d="M 151 151 Q 164 160 177 151 L 173 155 L 168 152 L 164 156 L 160 152 L 155 155 Z" fill="#fef08a"/>
+  <!-- Iridescent soap bubble accents & diamond clasps on arms -->
+  <circle cx="294" cy="74" r="11" fill="#38bdf8" fill-opacity="0.28" stroke="#e0f2fe" stroke-width="2.8"/>
+  <circle cx="290" cy="70" r="3" fill="#ffffff"/>
+  <circle cx="74" cy="294" r="11" fill="#38bdf8" fill-opacity="0.28" stroke="#e0f2fe" stroke-width="2.8"/>
+  <circle cx="70" cy="290" r="3" fill="#ffffff"/>
+  <path d="M 382 22 L 398 38 L 382 54 L 366 38 Z" fill="#a78bfa" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="miter"/>
+  <path d="M 38 366 L 54 382 L 38 398 L 22 382 Z" fill="#a78bfa" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="miter"/>
+</svg>
