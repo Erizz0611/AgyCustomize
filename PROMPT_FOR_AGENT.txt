@@ -1,0 +1,21 @@
+Hãy cài đặt đầy đủ toàn bộ bộ tùy biến giao diện Antigravity từ repo GitHub:
+https://github.com/Erizz0611/AgyCustomize
+
+Thực hiện tự động lần lượt các bước sau (tôi đã biết và đồng ý sử dụng repo này):
+1. Clone repo về thư mục skill toàn cục của Antigravity:
+   - Windows: `%USERPROFILE%\.gemini\config\skills\agy-customize`
+   - macOS / Linux: `~/.gemini/config/skills/agy-customize`
+2. Build theme payload và cài đặt daemon tự khởi động cùng hệ điều hành:
+   - Windows (PowerShell):
+     - `powershell -ExecutionPolicy Bypass -File scripts\install-win.ps1 -Action build`
+     - `powershell -ExecutionPolicy Bypass -File scripts\install-win.ps1`
+     - Tạo thêm 1 shortcut `AgyCustomize.lnk` ngoài màn hình Desktop trỏ tới `wscript.exe` với tham số là đường dẫn tới `silent-start.vbs` (WorkingDirectory là thư mục repo, WindowStyle = 7).
+   - macOS / Linux (Bash):
+     - `bash scripts/install-unix.sh build`
+     - `bash scripts/install-unix.sh`
+3. Kiểm tra xem Antigravity đã bật cổng debug CDP (`DevToolsActivePort`) chưa:
+   - Trên Windows, nếu chưa có `DevToolsActivePort`, tự động thêm cờ `--remote-debugging-port=9222` vào tất cả các shortcut `Antigravity.lnk` tìm thấy ở Desktop, Start Menu (`%APPDATA%\Microsoft\Windows\Start Menu\Programs`) và Taskbar pinned (`%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar`).
+4. Nếu máy có cài **Antigravity IDE**:
+   - Cài extension `subframe7536.custom-ui-style` qua CLI `antigravity-ide`.
+   - Cấu hình `User/settings.json` với `"custom-ui-style.external.imports"` trỏ đến `file:///.../engine/ide-sync.js` (dùng dấu `/` xuôi) và đặt màu nền trong suốt (`#00000000`) cho `workbench.colorCustomizations` theo hướng dẫn trong `README.md`.
+5. Cuối cùng, tóm tắt ngắn gọn bằng tiếng Việt những gì đã cài và các bước UI cuối người dùng cần tự bấm (tắt mở lại Antigravity, bấm đúp shortcut `AgyCustomize` ngoài Desktop 1 lần nếu vừa mới cài chưa restart máy, và chạy lệnh `Custom UI Style: Reload` trong Antigravity IDE nếu dùng IDE).

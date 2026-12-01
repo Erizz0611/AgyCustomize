@@ -4,7 +4,9 @@ Turn any wallpaper, aesthetic mood, or color palette into a live, 60fps custom t
 
 > Created & maintained by **Hoseki** ([`H0S3K1/agy-customize`](https://github.com/H0S3K1/agy-customize)).
 >
-> **Community Fork ([`Erizz0611/AgyCustomize`](https://github.com/Erizz0611/AgyCustomize)):** Non-commercial fork with `engine/core.js` performance optimizations (fixes freezes/lag when opening long or code-heavy chats while keeping visuals identical). Prebuilt binaries in `bin/` and `LICENSE` remain completely unmodified.
+> **Community Fork ([`Erizz0611/AgyCustomize`](https://github.com/Erizz0611/AgyCustomize)):** Non-commercial fork with `engine/core.js` performance optimizations (fixes freezes/lag when opening long or code-heavy chats while keeping visuals identical), **Columbina Lunar** 4K default theme, and a Claude-style **Settings → Usage** dashboard. Prebuilt binaries in `bin/` and `LICENSE` remain completely unmodified.
+>
+> **Auto-Install via AI Agent:** Copy or send [`PROMPT_FOR_AGENT.txt`](PROMPT_FOR_AGENT.txt) directly to Antigravity on another machine to install everything automatically.
 
 ## Performance Optimizations in This Fork
 
