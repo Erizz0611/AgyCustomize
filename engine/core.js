@@ -185,16 +185,12 @@
     const secondary = th.secondary || '#38bdf8';
     return {
       quotaRing: p.quotaRing || secondary,
-      quotaBar: p.quotaBar || `linear-gradient(90deg, ${secondary} 0%, ${primary} 100%)`,
       quotaDot: p.quotaDot || secondary,
-      quotaWarn: p.quotaWarn || primary,
       quotaLow: p.quotaLow || '#fb7185',
       tokInput: p.tokInput || secondary,
       tokOutput: p.tokOutput || primary,
       tokCacheWrite: p.tokCacheWrite || '#a5b4fc',
       tokCacheRead: p.tokCacheRead || (th.isLight ? '#6366f1' : '#c4b5fd'),
-      costColor: p.costColor || primary,
-      hitColor: p.hitColor || secondary,
     };
   }
 
@@ -929,39 +925,11 @@
       .settings-modal-container .bg-background { background: transparent !important; }
       .settings-modal-container .bg-sidebar { background: ${mainTheme.modalHeaderBg || 'rgba(15, 23, 42, 0.78)'} !important; border-right: 1px solid ${sbEdge} !important; }
       .settings-modal-container .border-sidebar-border { border-color: ${sbEdge} !important; }
-      .settings-modal-container:not([data-agy-custom-tab="1"]):not([data-agy-usage-tab="1"]) .bg-sidebar-secondary,
-      .settings-modal-container #agy-settings-custom-theme-btn[data-agy-active="1"],
-      .settings-modal-container #agy-settings-usage-btn[data-agy-active="1"] { background: ${mainTheme.cardSelectedBg || 'rgba(38, 32, 68, 0.76)'} !important; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor} !important; }
-      .settings-modal-container[data-agy-custom-tab="1"] .bg-sidebar-secondary,
-      .settings-modal-container[data-agy-usage-tab="1"] .bg-sidebar-secondary { background: transparent !important; box-shadow: none !important; }
+      .settings-modal-container:not([data-agy-custom-tab="1"]) .bg-sidebar-secondary,
+      .settings-modal-container #agy-settings-custom-theme-btn[data-agy-active="1"] { background: ${mainTheme.cardSelectedBg || 'rgba(38, 32, 68, 0.76)'} !important; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor} !important; }
+      .settings-modal-container[data-agy-custom-tab="1"] .bg-sidebar-secondary { background: transparent !important; box-shadow: none !important; }
       .settings-modal-container[data-agy-custom-tab="1"] div.grow.w-full > :not(#agy-custom-theme-inline-pane) { display: none !important; }
       .settings-modal-container[data-agy-custom-tab="1"] #agy-custom-theme-inline-pane { display: block !important; }
-      .settings-modal-container[data-agy-usage-tab="1"] div.grow.w-full > :not(#agy-usage-inline-pane) { display: none !important; }
-      .settings-modal-container[data-agy-usage-tab="1"] #agy-usage-inline-pane { display: block !important; }
-      #agy-usage-inline-pane .agy-us-card { background: ${mainTheme.cardBg || 'rgba(15, 23, 42, 0.72)'}; border: 1px solid ${cardBorder}; border-radius: 14px; padding: 14px 16px; }
-      #agy-usage-inline-pane .agy-us-seg-wrap { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: ${mainTheme.inputGlassBg || 'rgba(10, 15, 28, 0.65)'}; border: 1px solid ${cardBorder}; flex-shrink: 0; }
-      #agy-usage-inline-pane .agy-us-seg-btn { padding: 4px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 500; border: none; cursor: pointer; background: transparent; color: ${uiMutedInk}; white-space: nowrap; flex-shrink: 0; transition: background-color 0.14s ease, color 0.14s ease; }
-      #agy-usage-inline-pane .agy-us-seg-btn[data-active="1"] { background: ${mainTheme.cardSelectedBg || mainTheme.primary}; color: ${isLight ? uiInk : '#ffffff'}; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor}; }
-      #agy-usage-inline-pane .agy-us-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-      #agy-usage-inline-pane .agy-us-stat-val { font-size: 22px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: ${isLight ? uiInk : '#ffffff'}; }
-      #agy-usage-inline-pane .agy-us-stat-lbl { font-size: 11.5px; color: ${uiMutedInk}; opacity: 0.78; margin-top: 3px; }
-      #agy-usage-inline-pane .agy-us-bar { display: flex; align-items: stretch; gap: 2.5px; height: 10px; border-radius: 9999px; overflow: hidden; background: ${softLine}; margin: 8px 0 10px 0; }
-      #agy-usage-inline-pane .agy-us-bar-seg { height: 100%; border-radius: 9999px; min-width: 4px; }
-      #agy-usage-inline-pane .agy-us-qtrack { height: 7px; border-radius: 9999px; overflow: hidden; background: ${softLine}; margin-top: 6px; }
-      #agy-usage-inline-pane .agy-us-qfill { height: 100%; border-radius: 9999px; transition: width 0.25s ease; }
-      #agy-usage-inline-pane .agy-us-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 12px; }
-      #agy-usage-inline-pane .agy-us-leg-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-      #agy-usage-inline-pane .agy-us-sq { width: 9px; height: 9px; border-radius: 2.5px; flex-shrink: 0; }
-      #agy-usage-inline-pane .agy-us-tbl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid ${softLine}; font-size: 12px; }
-      #agy-usage-inline-pane .agy-us-rank-head,
-      #agy-usage-inline-pane .agy-us-rank-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.1fr) 74px 52px; gap: 10px; align-items: center; }
-      #agy-usage-inline-pane .agy-us-rank-head { font-size: 11px; color: ${uiMutedInk}; opacity: 0.72; padding-bottom: 6px; }
-      #agy-usage-inline-pane .agy-us-rank-row { padding: 8px 0; border-top: 1px solid ${softLine}; font-size: 12px; }
-      #agy-usage-inline-pane .agy-us-rank-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: ${isLight ? uiInk : '#ffffff'}; }
-      #agy-usage-inline-pane .agy-us-rank-share { text-align: right; font-variant-numeric: tabular-nums; color: ${uiMutedInk}; opacity: 0.9; }
-      #agy-usage-inline-pane .agy-us-rank-sub { color: ${uiMutedInk}; opacity: 0.78; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
-      #agy-usage-inline-pane .agy-us-thread-link { color: ${isLight ? uiInk : '#f8fafc'}; text-decoration: underline; text-decoration-color: ${cardBorder}; text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; background: none; border: none; padding: 0; text-align: left; font: inherit; }
-      #agy-usage-inline-pane .agy-us-thread-link:hover { color: ${mainTheme.primary}; text-decoration-color: ${mainTheme.primary}; }
       .settings-modal-container .bg-sidebar button:hover:not([data-agy-active="1"]) { background: ${sidebarHoverBg} !important; }
       .settings-modal-container :is(.agy-card, .bg-card, .bg-popover) { background: ${mainTheme.cardBg || 'rgba(15, 23, 42, 0.72)'} !important; border-color: ${mainTheme.aiCardBorder || 'rgba(180, 220, 255, 0.18)'} !important; }
       .settings-modal-container :is([class*="border-border"], [class*="divide-border"] > *) { border-color: ${cardBorder} !important; }
@@ -1103,10 +1071,6 @@
 
     syncTitleBarOverlay(st);
     scheduleTitleBarSync(st);
-    const openUsage = document.getElementById('agy-usage-inline-inner');
-    if (openUsage?.isConnected && document.querySelector('.settings-modal-container[data-agy-usage-tab="1"]')) {
-      try { renderUsagePanel(openUsage); } catch {}
-    }
     if (window.__AGY_QUOTA_RT__?.hoverTarget?.isConnected) {
       try { updateQuotaTooltipContent(); } catch {}
     }
@@ -1176,7 +1140,6 @@
 
   function activateSettingsCustomTab(modal) {
     if (!modal) return false;
-    deactivateSettingsUsageTab(modal);
     const customBtn = modal.querySelector('#agy-settings-custom-theme-btn');
     const tabStack = modal.querySelector('div.flex.w-full.h-full.overflow-auto.min-h-0 > div.grow.w-full') || modal.querySelector('div.grow.w-full');
     if (!customBtn || !tabStack) return false;
@@ -1202,36 +1165,6 @@
     if (customBtn) delete customBtn.dataset.agyActive;
     const inlinePane = modal.querySelector('#agy-custom-theme-inline-pane');
     if (inlinePane) inlinePane.style.display = 'none';
-  }
-
-  function activateSettingsUsageTab(modal) {
-    if (!modal) return false;
-    deactivateSettingsCustomTab(modal);
-    const usageBtn = modal.querySelector('#agy-settings-usage-btn');
-    const tabStack = modal.querySelector('div.flex.w-full.h-full.overflow-auto.min-h-0 > div.grow.w-full') || modal.querySelector('div.grow.w-full');
-    if (!usageBtn || !tabStack) return false;
-    modal.dataset.agyUsageTab = '1';
-    usageBtn.dataset.agyActive = '1';
-    let pane = tabStack.querySelector('#agy-usage-inline-pane');
-    if (!pane) {
-      pane = document.createElement('div');
-      pane.id = 'agy-usage-inline-pane';
-      pane.className = 'w-full bg-transparent h-full overflow-y-auto';
-      pane.innerHTML = '<div id="agy-usage-inline-inner" class="p-6 flex flex-col gap-4 w-full max-w-2xl mx-auto"></div>';
-      tabStack.appendChild(pane);
-    }
-    pane.style.display = 'block';
-    renderUsagePanel(pane.querySelector('#agy-usage-inline-inner') || pane);
-    return true;
-  }
-
-  function deactivateSettingsUsageTab(modal) {
-    if (!modal) return;
-    delete modal.dataset.agyUsageTab;
-    const usageBtn = modal.querySelector('#agy-settings-usage-btn');
-    if (usageBtn) delete usageBtn.dataset.agyActive;
-    const pane = modal.querySelector('#agy-usage-inline-pane');
-    if (pane) pane.style.display = 'none';
   }
 
   function openCustomThemeModal() {
@@ -1605,11 +1538,7 @@
         const btn = e.target.closest('button');
         if (!btn) return;
         if (btn.id === 'agy-settings-custom-theme-btn') { activateSettingsCustomTab(modal); return; }
-        if (btn.id === 'agy-settings-usage-btn') { activateSettingsUsageTab(modal); return; }
-        if (btn.closest('.bg-sidebar')) {
-          if (modal.dataset.agyCustomTab === '1') deactivateSettingsCustomTab(modal);
-          if (modal.dataset.agyUsageTab === '1') deactivateSettingsUsageTab(modal);
-        }
+        if (btn.closest('.bg-sidebar') && modal.dataset.agyCustomTab === '1') deactivateSettingsCustomTab(modal);
       }, true);
     }
     if (modal.querySelector('#agy-settings-custom-theme-item')) return;
@@ -1622,14 +1551,6 @@
     item.className = 'relative group/nav-item mx-2';
     item.innerHTML = `<button type="button" id="agy-settings-custom-theme-btn" data-testid="settings-nav-item-CustomTheme" class="flex items-center gap-1.5 w-full px-2 py-1 rounded-lg cursor-pointer border-none text-left transition-all outline-none hover:bg-sidebar-muted"><span class="transition-colors select-none truncate flex-1 text-secondary-foreground group-hover/nav-item:text-foreground">Custom Theme</span></button>`;
     anchorRow.parentNode.insertBefore(item, anchorRow.nextSibling);
-
-    if (!modal.querySelector('#agy-settings-usage-item')) {
-      const usageItem = document.createElement('div');
-      usageItem.id = 'agy-settings-usage-item';
-      usageItem.className = 'relative group/nav-item mx-2';
-      usageItem.innerHTML = `<button type="button" id="agy-settings-usage-btn" data-testid="settings-nav-item-Usage" class="flex items-center gap-1.5 w-full px-2 py-1 rounded-lg cursor-pointer border-none text-left transition-all outline-none hover:bg-sidebar-muted"><span class="transition-colors select-none truncate flex-1 text-secondary-foreground group-hover/nav-item:text-foreground">Usage</span></button>`;
-      anchorRow.parentNode.insertBefore(usageItem, item.nextSibling);
-    }
   }
 
   function hookSidebarScroll() {
@@ -2308,397 +2229,9 @@
     return { label, usd, inTok, cacheTok, cacheWriteTok, outTok };
   }
 
-  const USAGE_LEDGER_KEY = 'agy_usage_ledger_v2';
-  const USAGE_META_KEY = 'agy_usage_meta_v2';
-  const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
-  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-  try {
-    localStorage.removeItem('agy_usage_ledger_v1');
-    localStorage.removeItem('agy_usage_meta_v1');
-  } catch {}
-
-  function loadUsageLedger() {
-    try {
-      const raw = localStorage.getItem(USAGE_LEDGER_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch { return {}; }
-  }
-
-  function loadUsageMeta() {
-    try {
-      const raw = localStorage.getItem(USAGE_META_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch { return {}; }
-  }
-
-  function getCurrentChatMeta() {
-    const rawTitle = String(document.title || '').trim();
-    const parts = rawTitle.split(' - ').map((s) => s.trim()).filter(Boolean);
-    if (parts.length && /^antigravity$/i.test(parts[parts.length - 1])) parts.pop();
-    const title = parts[0] || 'Untitled Chat';
-    let project = parts.length >= 2 ? parts[parts.length - 1] : '';
-    if (!project) {
-      const qProj = new URLSearchParams(window.location?.search || '').get('project');
-      if (qProj) project = qProj.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-    }
-    if (!project) project = 'No Project';
-    const url = `${window.location?.pathname || ''}${window.location?.search || ''}`;
-    return { title, project, url };
-  }
-
-  function saveChatMeta(cascadeId) {
-    if (!cascadeId) return;
-    try {
-      const meta = loadUsageMeta();
-      const cur = getCurrentChatMeta();
-      const prev = meta[cascadeId];
-      if (!prev || prev.title !== cur.title || prev.project !== cur.project || prev.url !== cur.url) {
-        meta[cascadeId] = cur;
-        localStorage.setItem(USAGE_META_KEY, JSON.stringify(meta));
-      }
-    } catch {}
-  }
-
-  function saveUsageLedger(ledger) {
-    try {
-      const cutoff = Date.now() - SEVEN_DAYS_MS;
-      const clean = {};
-      const activeCids = new Set();
-      for (const [k, v] of Object.entries(ledger)) {
-        if (Array.isArray(v) && Number(v[0]) >= cutoff) {
-          clean[k] = v;
-          activeCids.add(k.split(':')[0]);
-        }
-      }
-      localStorage.setItem(USAGE_LEDGER_KEY, JSON.stringify(clean));
-      const meta = loadUsageMeta();
-      let metaChanged = false;
-      for (const cid of Object.keys(meta)) {
-        if (!activeCids.has(cid)) { delete meta[cid]; metaChanged = true; }
-      }
-      if (metaChanged) localStorage.setItem(USAGE_META_KEY, JSON.stringify(meta));
-    } catch {}
-  }
-
-  function getUsageWindowBounds(mode) {
-    const now = Date.now();
-    if (mode === '5h') {
-      const bucket = quotaRt.data?.fiveH;
-      const resetMs = bucket?.resetTime ? Date.parse(bucket.resetTime) : NaN;
-      if (Number.isFinite(resetMs) && resetMs > now && resetMs - now <= FIVE_HOURS_MS + 120000) {
-        return { cutoff: resetMs - FIVE_HOURS_MS, synced: true };
-      }
-      if (bucket && bucket.pct === 100 && !bucket.resetTime) {
-        return { cutoff: now, synced: true };
-      }
-      return { cutoff: now - FIVE_HOURS_MS, synced: false };
-    }
-    const bucket = quotaRt.data?.oneW;
-    const resetMs = bucket?.resetTime ? Date.parse(bucket.resetTime) : NaN;
-    if (Number.isFinite(resetMs) && resetMs > now && resetMs - now <= SEVEN_DAYS_MS + 120000) {
-      return { cutoff: resetMs - SEVEN_DAYS_MS, synced: true };
-    }
-    return { cutoff: now - SEVEN_DAYS_MS, synced: false };
-  }
-
-  function formatSinceClock(ms) {
-    try {
-      return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } catch { return ''; }
-  }
-
-  function aggregateUsage(cutoffMs) {
-    const ledger = loadUsageLedger();
-    const meta = loadUsageMeta();
-    const cutoff = Number.isFinite(cutoffMs) ? cutoffMs : (Date.now() - FIVE_HOURS_MS);
-    const chats = new Set();
-    const byModel = {};
-    const byChat = {};
-    const byProject = {};
-    let turns = 0, inTok = 0, outTok = 0, cwTok = 0, cacheTok = 0, usd = 0;
-    for (const [key, entry] of Object.entries(ledger)) {
-      if (!Array.isArray(entry) || Number(entry[0]) < cutoff) continue;
-      const cid = key.split(':')[0] || 'unknown';
-      chats.add(cid);
-      const iT = Number(entry[1] || 0);
-      const oT = Number(entry[2] || 0);
-      const wT = Number(entry[3] || 0);
-      const cT = Number(entry[4] || 0);
-      const uVal = Number(entry[5] || 0);
-      const mdl = String(entry[6] || 'Gemini');
-      const turnTok = iT + oT + wT + cT;
-      turns += 1;
-      inTok += iT;
-      outTok += oT;
-      cwTok += wT;
-      cacheTok += cT;
-      usd += uVal;
-      if (!byModel[mdl]) byModel[mdl] = { turns: 0, tokens: 0, usd: 0 };
-      byModel[mdl].turns += 1;
-      byModel[mdl].tokens += turnTok;
-      byModel[mdl].usd += uVal;
-
-      const cm = meta[cid] || { title: `Chat ${cid.slice(0, 8)}`, project: 'No Project', url: `/c/${cid}` };
-      if (!byChat[cid]) byChat[cid] = { cid, title: cm.title, project: cm.project, url: cm.url, turns: 0, tokens: 0, usd: 0 };
-      byChat[cid].turns += 1;
-      byChat[cid].tokens += turnTok;
-      byChat[cid].usd += uVal;
-
-      const pKey = cm.project || 'No Project';
-      if (!byProject[pKey]) byProject[pKey] = { project: pKey, chats: new Set(), turns: 0, tokens: 0, usd: 0 };
-      byProject[pKey].chats.add(cid);
-      byProject[pKey].turns += 1;
-      byProject[pKey].tokens += turnTok;
-      byProject[pKey].usd += uVal;
-    }
-    const totalTok = inTok + outTok + cwTok + cacheTok;
-    const totalIn = inTok + cacheTok;
-    const cacheHitPct = totalIn > 0 ? Math.round((cacheTok / totalIn) * 100) : 0;
-    const topChats = Object.values(byChat).sort((a, b) => b.tokens - a.tokens);
-    const topProjects = Object.values(byProject)
-      .map((p) => ({ project: p.project, chatCount: p.chats.size, turns: p.turns, tokens: p.tokens, usd: p.usd }))
-      .sort((a, b) => b.tokens - a.tokens);
-    return { turns, chats: chats.size, inTok, outTok, cwTok, cacheTok, totalTok, usd, cacheHitPct, byModel, topChats, topProjects };
-  }
-
-  let activeUsageWindow = '5h';
-  let activeRankMode = 'chats';
-
-  function renderUsagePanel(container) {
-    if (!container) return;
-    container.textContent = '';
-
-    const topBar = mkEl('div', 'flex items-center justify-between gap-3');
-    const titleWrap = mkEl('div');
-    const h2 = mkEl('h2', 'text-lg font-semibold', 'Usage');
-    const sub = mkEl('div', 'text-xs opacity-75', 'Live quota limits & live-tracked token / estimated cost summary');
-    titleWrap.append(h2, sub);
-
-    const actions = mkEl('div', 'flex items-center gap-2');
-    const segWrap = mkEl('div', 'agy-us-seg-wrap');
-    const btn5h = mkEl('button', 'agy-us-seg-btn', '5 Hours');
-    btn5h.type = 'button';
-    if (activeUsageWindow === '5h') btn5h.dataset.active = '1';
-    const btn1w = mkEl('button', 'agy-us-seg-btn', '7 Days (1w)');
-    btn1w.type = 'button';
-    if (activeUsageWindow === '1w') btn1w.dataset.active = '1';
-    btn5h.addEventListener('click', () => { activeUsageWindow = '5h'; renderUsagePanel(container); });
-    btn1w.addEventListener('click', () => { activeUsageWindow = '1w'; renderUsagePanel(container); });
-    segWrap.append(btn5h, btn1w);
-
-    const refreshBtn = mkEl('button', 'agy-us-seg-btn', 'Refresh');
-    refreshBtn.type = 'button';
-    refreshBtn.style.border = '1px solid rgba(180,220,255,0.22)';
-    refreshBtn.addEventListener('click', async () => {
-      refreshBtn.textContent = '...';
-      await refreshGeminiQuota(true, false);
-      renderUsagePanel(container);
-    });
-    actions.append(segWrap, refreshBtn);
-    topBar.append(titleWrap, actions);
-    container.appendChild(topBar);
-
-    const uPal = getUsagePalette();
-
-    // 1. Live Quota Limits Card (5h & Weekly)
-    const quotaCard = mkEl('div', 'agy-us-card flex flex-col gap-3');
-    quotaCard.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75', 'Live Quota Limits'));
-    const buildQuotaBar = (label, bucket) => {
-      const wrap = mkEl('div');
-      const row = mkEl('div', 'flex items-center justify-between text-xs');
-      const left = mkEl('span', 'font-medium', label);
-      const hasPct = bucket && bucket.pct !== null;
-      const usedPct = hasPct ? (100 - bucket.pct) : 0;
-      const rightTxt = hasPct ? `${bucket.pct}% left (${formatResetLabel(bucket.resetTime) || 'active'})` : 'Unavailable';
-      const right = mkEl('span', 'opacity-85', rightTxt);
-      row.append(left, right);
-      const track = mkEl('div', 'agy-us-qtrack');
-      const fill = mkEl('div', 'agy-us-qfill');
-      fill.style.width = `${hasPct ? bucket.pct : 0}%`;
-      fill.style.background = !hasPct ? '#64748b' : (bucket.pct < 20 ? uPal.quotaLow : (usedPct > 65 ? uPal.quotaWarn : uPal.quotaBar));
-      track.appendChild(fill);
-      wrap.append(row, track);
-      return wrap;
-    };
-    quotaCard.append(
-      buildQuotaBar('5-hour limit', quotaRt.data?.fiveH || null),
-      buildQuotaBar('Weekly limit', quotaRt.data?.oneW || null),
-    );
-    container.appendChild(quotaCard);
-
-    // 2. Claude-style Activity & Tokens Card for selected window (synced to reset cycles)
-    const winBounds = getUsageWindowBounds(activeUsageWindow);
-    const sinceTxt = winBounds.synced ? formatSinceClock(winBounds.cutoff) : '';
-    const winTitle = activeUsageWindow === '5h'
-      ? (winBounds.synced && sinceTxt ? `Activity & Tokens (Current 5h Cycle · Since ${sinceTxt})` : 'Activity & Tokens (Last 5 Hours)')
-      : (winBounds.synced ? 'Activity & Tokens (Current Weekly Cycle)' : 'Activity & Tokens (Last 7 Days)');
-    const stats = aggregateUsage(winBounds.cutoff);
-
-    const tokCard = mkEl('div', 'agy-us-card flex flex-col gap-4');
-    tokCard.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75', winTitle));
-
-    const grid = mkEl('div', 'agy-us-grid');
-    const mkStat = (val, lbl, color) => {
-      const box = mkEl('div');
-      const v = mkEl('div', 'agy-us-stat-val', val);
-      if (color) v.style.color = color;
-      box.append(v, mkEl('div', 'agy-us-stat-lbl', lbl));
-      return box;
-    };
-    grid.append(
-      mkStat(String(stats.turns), 'Turns'),
-      mkStat(String(stats.chats), 'Chats'),
-      mkStat(formatUsd(stats.usd), 'Est. Cost', uPal.costColor),
-      mkStat(`${stats.cacheHitPct}%`, 'Cache hit', uPal.hitColor),
-    );
-    tokCard.appendChild(grid);
-
-    const tokSec = mkEl('div');
-    const tokHead = mkEl('div', 'flex items-center justify-between text-sm font-medium');
-    tokHead.append(mkEl('span', '', 'Tokens'), mkEl('span', 'font-semibold', formatCompactTokens(stats.totalTok)));
-
-    const segs = [
-      { label: 'Input', val: stats.inTok, color: uPal.tokInput },
-      { label: 'Output', val: stats.outTok, color: uPal.tokOutput },
-      ...(stats.cwTok > 0 ? [{ label: 'Cache write', val: stats.cwTok, color: uPal.tokCacheWrite }] : []),
-      { label: 'Cache read', val: stats.cacheTok, color: uPal.tokCacheRead },
-    ];
-    const bar = mkEl('div', 'agy-us-bar');
-    const legend = mkEl('div', 'agy-us-legend');
-    segs.forEach((s) => {
-      if (s.val > 0 && stats.totalTok > 0) {
-        const segEl = mkEl('span', 'agy-us-bar-seg');
-        segEl.style.background = s.color;
-        segEl.style.flex = `${s.val} 0 auto`;
-        bar.appendChild(segEl);
-      }
-      const item = mkEl('span', 'agy-us-leg-item');
-      const sq = mkEl('span', 'agy-us-sq');
-      sq.style.background = s.color;
-      const lbl = mkEl('span', 'opacity-80', s.label);
-      const val = mkEl('span', 'font-semibold', formatCompactTokens(s.val));
-      item.append(sq, lbl, val);
-      legend.appendChild(item);
-    });
-    tokSec.append(tokHead, bar, legend);
-    tokCard.appendChild(tokSec);
-    container.appendChild(tokCard);
-
-    // 3. Top Threads / Top Projects Card (Claude-style table)
-    const rankCard = mkEl('div', 'agy-us-card flex flex-col gap-2');
-    const rankTop = mkEl('div', 'flex items-center justify-between gap-2 mb-1');
-    rankTop.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75', activeRankMode === 'chats' ? 'Top Threads' : 'Top Projects'));
-    const rankSeg = mkEl('div', 'agy-us-seg-wrap');
-    const rChatsBtn = mkEl('button', 'agy-us-seg-btn', 'Threads');
-    rChatsBtn.type = 'button';
-    if (activeRankMode === 'chats') rChatsBtn.dataset.active = '1';
-    const rProjBtn = mkEl('button', 'agy-us-seg-btn', 'Projects');
-    rProjBtn.type = 'button';
-    if (activeRankMode === 'projects') rProjBtn.dataset.active = '1';
-    rChatsBtn.addEventListener('click', () => { activeRankMode = 'chats'; renderUsagePanel(container); });
-    rProjBtn.addEventListener('click', () => { activeRankMode = 'projects'; renderUsagePanel(container); });
-    rankSeg.append(rChatsBtn, rProjBtn);
-    rankTop.appendChild(rankSeg);
-    rankCard.appendChild(rankTop);
-
-    const headRow = mkEl('div', 'agy-us-rank-head');
-    headRow.append(
-      mkEl('span', '', activeRankMode === 'chats' ? 'Threads' : 'Projects'),
-      mkEl('span', '', activeRankMode === 'chats' ? 'Project' : 'Activity'),
-      mkEl('span', 'agy-us-rank-share', 'Tokens'),
-      mkEl('span', 'agy-us-rank-share', 'Share'),
-    );
-    rankCard.appendChild(headRow);
-
-    const rowsData = activeRankMode === 'chats' ? stats.topChats.slice(0, 10) : stats.topProjects.slice(0, 10);
-    if (rowsData.length === 0) {
-      rankCard.appendChild(mkEl('div', 'text-xs opacity-65 py-2', 'No recorded conversations in this window yet. Open or send a message in any chat to record it.'));
-    } else {
-      rowsData.forEach((item) => {
-        const pct = stats.totalTok > 0 ? Math.max(1, Math.round((item.tokens / stats.totalTok) * 100)) : 0;
-        const row = mkEl('div', 'agy-us-rank-row');
-        if (activeRankMode === 'chats') {
-          const link = mkEl('button', 'agy-us-thread-link', item.title);
-          link.type = 'button';
-          link.title = `${item.title} (${item.turns} turns · ${formatUsd(item.usd)})`;
-          link.addEventListener('click', () => {
-            if (item.url) window.location.assign(item.url);
-          });
-          row.append(
-            link,
-            mkEl('span', 'agy-us-rank-sub', `${item.project} \u00b7 ${item.turns}t`),
-            mkEl('span', 'agy-us-rank-num', formatCompactTokens(item.tokens)),
-            mkEl('span', 'agy-us-rank-share', `${pct}%`),
-          );
-        } else {
-          const pName = mkEl('span', 'font-medium truncate', item.project);
-          pName.title = `${item.project} (${formatUsd(item.usd)})`;
-          row.append(
-            pName,
-            mkEl('span', 'agy-us-rank-sub', `${item.chatCount} chat${item.chatCount > 1 ? 's' : ''} \u00b7 ${item.turns}t \u00b7 ${formatUsd(item.usd)}`),
-            mkEl('span', 'agy-us-rank-num', formatCompactTokens(item.tokens)),
-            mkEl('span', 'agy-us-rank-share', `${pct}%`),
-          );
-        }
-        rankCard.appendChild(row);
-      });
-    }
-    container.appendChild(rankCard);
-
-    // 4. Per-model breakdown (if any)
-    const modelEntries = Object.entries(stats.byModel).sort((a, b) => b[1].usd - a[1].usd);
-    if (modelEntries.length > 0) {
-      const mCard = mkEl('div', 'agy-us-card flex flex-col gap-1');
-      mCard.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75 mb-1', 'By Model'));
-      modelEntries.forEach(([mName, mStats]) => {
-        const row = mkEl('div', 'agy-us-tbl-row');
-        row.append(
-          mkEl('span', 'font-medium', mName),
-          mkEl('span', 'opacity-85', `${mStats.turns} turns \u00b7 ${formatCompactTokens(mStats.tokens)} tok \u00b7 ${formatUsd(mStats.usd)}`),
-        );
-        mCard.appendChild(row);
-      });
-      const totRow = mkEl('div', 'agy-us-tbl-row');
-      totRow.style.borderTopWidth = '1.5px';
-      totRow.style.paddingTop = '8px';
-      totRow.style.marginTop = '2px';
-      const totLbl = mkEl('span', 'font-semibold', 'Total');
-      const totVal = mkEl('span', 'font-semibold');
-      totVal.append(
-        mkEl('span', '', `${stats.turns} turns \u00b7 ${formatCompactTokens(stats.totalTok)} tok \u00b7 `),
-      );
-      const totUsd = mkEl('span', '', formatUsd(stats.usd));
-      totUsd.style.color = uPal.costColor;
-      totVal.appendChild(totUsd);
-      totRow.append(totLbl, totVal);
-      mCard.appendChild(totRow);
-      container.appendChild(mCard);
-    }
-
-    // 5. Footer note + Reset button
-    const foot = mkEl('div', 'flex items-center justify-between gap-3 text-xs opacity-70 pt-1');
-    foot.appendChild(mkEl('span', '', 'Live-tracked locally from new turns only · synced to your 5h / weekly reset windows.'));
-    const resetBtn = mkEl('button', 'agy-us-seg-btn', 'Reset Stats');
-    resetBtn.type = 'button';
-    resetBtn.style.border = '1px solid rgba(239,68,68,0.35)';
-    resetBtn.style.color = '#f87171';
-    resetBtn.addEventListener('click', () => {
-      try {
-        localStorage.removeItem(USAGE_LEDGER_KEY);
-        localStorage.removeItem(USAGE_META_KEY);
-      } catch {}
-      renderUsagePanel(container);
-    });
-    foot.appendChild(resetBtn);
-    container.appendChild(foot);
-  }
-
   function resetContextRuntime(cascadeId) {
     quotaRt.ctxCascadeId = cascadeId || null;
     quotaRt.ctxOffset = 0;
-    quotaRt.ctxBaselineReady = false;
     quotaRt.ctx = null;
     quotaRt.hit = null;
     quotaRt.speed = null;
@@ -2707,7 +2240,7 @@
     quotaRt.ctxMaxTokens = 0;
   }
 
-  async function fetchContextUsage(token, signal, isTurnComplete = false) {
+  async function fetchContextUsage(token, signal) {
     const cascadeId = getCurrentCascadeId();
     if (!cascadeId) {
       resetContextRuntime(null);
@@ -2716,23 +2249,15 @@
     if (quotaRt.ctxCascadeId !== cascadeId) {
       resetContextRuntime(cascadeId);
     }
-    saveChatMeta(cascadeId);
     const resp = await postLsRpc(CTX_RPC_URL, { cascadeId, generatorMetadataOffset: quotaRt.ctxOffset }, token, signal);
     if (!resp.ok) return;
     const json = await resp.json();
     const list = Array.isArray(json?.generatorMetadata) ? json.generatorMetadata : [];
-    const shouldRecord = Boolean(quotaRt.ctxBaselineReady || isTurnComplete);
-    quotaRt.ctxBaselineReady = true;
     if (list.length > 0) {
-      const startOffset = quotaRt.ctxOffset;
       quotaRt.ctxOffset += list.length;
       const costAcc = quotaRt.cost || { lastUsd: 0, sessionUsd: 0, lastModel: '', lastIn: 0, lastCache: 0, lastCacheWrite: 0, lastOut: 0, totalIn: 0, totalCache: 0, totalCacheWrite: 0, totalOut: 0 };
-      const ledger = shouldRecord ? loadUsageLedger() : null;
-      let ledgerDirty = false;
       let hasCost = false;
-      const nowMs = Date.now();
-      for (let idx = 0; idx < list.length; idx += 1) {
-        const item = list[idx];
+      for (const item of list) {
         const tc = calcTurnUsageCost(item?.chatModel);
         if (!tc) continue;
         hasCost = true;
@@ -2747,15 +2272,7 @@
         costAcc.totalCache += tc.cacheTok;
         costAcc.totalCacheWrite = (costAcc.totalCacheWrite || 0) + (tc.cacheWriteTok || 0);
         costAcc.totalOut += tc.outTok;
-        if (shouldRecord && ledger) {
-          const turnKey = `${cascadeId}:${startOffset + idx}`;
-          if (!ledger[turnKey]) {
-            ledger[turnKey] = [nowMs, tc.inTok, tc.outTok, tc.cacheWriteTok || 0, tc.cacheTok, +tc.usd.toFixed(6), tc.label || 'Gemini'];
-            ledgerDirty = true;
-          }
-        }
       }
-      if (ledgerDirty && ledger) saveUsageLedger(ledger);
       if (hasCost) quotaRt.cost = costAcc;
       const next = extractContextFromMetadata(list);
       if (next) {
@@ -2768,7 +2285,7 @@
     }
   }
 
-  async function refreshGeminiQuota(forceRefresh = false, isTurnComplete = false) {
+  async function refreshGeminiQuota(forceRefresh = false) {
     if (quotaRt.disabled) return;
     if (quotaRt.inFlight) return quotaRt.inFlight;
     quotaRt.loading = true;
@@ -2782,7 +2299,7 @@
         const token = readCsrfToken() || await refreshCsrfToken(ctrl.signal);
         const [resp] = await Promise.all([
           postLsRpc(QUOTA_RPC_URL, { forceRefresh: Boolean(forceRefresh) }, token, ctrl.signal),
-          fetchContextUsage(token, ctrl.signal, isTurnComplete).catch(() => {}),
+          fetchContextUsage(token, ctrl.signal).catch(() => {}),
         ]);
         if (resp.ok) {
           const json = await resp.json();
@@ -2827,7 +2344,7 @@
         }
         const runFetch = () => {
           window.__AGY_QUOTA_IDLE__ = 0;
-          if (!quotaRt.disabled) refreshGeminiQuota(force, false);
+          if (!quotaRt.disabled) refreshGeminiQuota(force);
         };
         if (cidChanged && typeof window.requestIdleCallback === 'function') {
           window.__AGY_QUOTA_IDLE__ = window.requestIdleCallback(runFetch, { timeout: 260 });
@@ -2846,7 +2363,7 @@
     if (quotaRt.wasRunning && !isRunning) {
       clearTimeout(quotaRt.turnTimer);
       quotaRt.turnTimer = setTimeout(() => {
-        if (!quotaRt.disabled) refreshGeminiQuota(true, true);
+        if (!quotaRt.disabled) refreshGeminiQuota(true);
       }, 1500);
     }
     quotaRt.wasRunning = isRunning;
@@ -2914,6 +2431,10 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTitleBarOverlay(); }, sig);
   document.querySelectorAll('[data-agy-scroll-bound]').forEach((el) => delete el.dataset.agyScrollBound);
   document.querySelectorAll('[data-agy-tbo-mounted]').forEach((el) => delete el.dataset.agyTboMounted);
+  document.querySelectorAll('.settings-modal-container[data-agy-usage-tab]').forEach((el) => delete el.dataset.agyUsageTab);
+  try {
+    ['agy_usage_ledger_v1', 'agy_usage_ledger_v2', 'agy_usage_meta_v1', 'agy_usage_meta_v2'].forEach((k) => localStorage.removeItem(k));
+  } catch {}
   removeByIds([...STALE_IDS, 'agy-custom-theme-inline-pane']);
 
   window.__AGY_HOLE_EL__ = null;

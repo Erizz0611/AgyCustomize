@@ -4,7 +4,7 @@ Turn any wallpaper, aesthetic mood, or color palette into a live, 60fps custom t
 
 > Created & maintained by **Hoseki** ([`H0S3K1/agy-customize`](https://github.com/H0S3K1/agy-customize)).
 >
-> **Community Fork ([`Erizz0611/AgyCustomize`](https://github.com/Erizz0611/AgyCustomize)):** Non-commercial fork with `engine/core.js` performance optimizations (fixes freezes/lag when opening long or code-heavy chats while keeping visuals identical), **Columbina Lunar** 4K default theme, and a Claude-style **Settings → Usage** dashboard. Prebuilt binaries in `bin/` and `LICENSE` remain completely unmodified.
+> **Community Fork ([`Erizz0611/AgyCustomize`](https://github.com/Erizz0611/AgyCustomize)):** Non-commercial fork with `engine/core.js` performance optimizations (fixes freezes/lag when opening long or code-heavy chats while keeping visuals identical), **Columbina Lunar** 4K default theme, and per-theme **Quota & Claude-style Tokens** tooltip colors. Prebuilt binaries in `bin/` and `LICENSE` remain completely unmodified.
 >
 > **Auto-Install via AI Agent:** Copy or send [`PROMPT_FOR_AGENT.txt`](PROMPT_FOR_AGENT.txt) directly to Antigravity on another machine to install everything automatically.
 
@@ -29,10 +29,6 @@ Turn any wallpaper, aesthetic mood, or color palette into a live, 60fps custom t
 
 1. **`Columbina Lunar`** *(Default & Fallback)* — Moonlit Damselette 4K WebP theme in lunar indigo, rose-magenta, and celestial cyan feather glass with 6 bespoke `512x512` SVG ornaments (`corner.svg`, `ornament.svg`, `pin.svg`, `watermark.svg`, `divider.svg`, `logo.svg`).
 2. **`Furina Halloween`** — Moonlit Witch & Jack-o'-Lantern cobalt-and-amber glass theme with bespoke 6-SVG ornaments and high-res wallpaper.
-
-## Usage Dashboard (Settings → Usage)
-
-- Adds a native **Usage** tab inside Antigravity Settings with live **5-hour / Weekly quota progress bars**, a **5 Hours / 7 Days (1w)** toggle, **Claude-style stacked Tokens bar** (`Input`, `Output`, `Cache read`), **Estimated Cost**, and per-model breakdown tracked locally across chats.
 
 ## Supported Platforms (`bin/`)
 
