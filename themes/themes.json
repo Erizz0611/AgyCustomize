@@ -31,7 +31,20 @@
     "stickerW": 46,
     "stickerH": 46,
     "stickerTop": -19,
-    "stickerRight": -12
+    "stickerRight": -12,
+    "usagePalette": {
+      "quotaRing": "#7dd3fc",
+      "quotaBar": "linear-gradient(90deg, #7dd3fc 0%, #c4b5fd 55%, #f472b6 100%)",
+      "quotaDot": "#7dd3fc",
+      "quotaWarn": "#f472b6",
+      "quotaLow": "#fb7185",
+      "tokInput": "#7dd3fc",
+      "tokOutput": "#f472b6",
+      "tokCacheWrite": "#a5b4fc",
+      "tokCacheRead": "#c4b5fd",
+      "costColor": "#f3d9a4",
+      "hitColor": "#7dd3fc"
+    }
   },
   "Furina Halloween": {
     "concept": "Moonlit Witch & Jack-o'-Lantern • Cobalt & Amber Glass",
@@ -62,6 +75,19 @@
     "stickerW": 46,
     "stickerH": 46,
     "stickerTop": -19,
-    "stickerRight": -12
+    "stickerRight": -12,
+    "usagePalette": {
+      "quotaRing": "#fbbf24",
+      "quotaBar": "linear-gradient(90deg, #60a5fa 0%, #a78bfa 50%, #fbbf24 100%)",
+      "quotaDot": "#60a5fa",
+      "quotaWarn": "#fb923c",
+      "quotaLow": "#f87171",
+      "tokInput": "#60a5fa",
+      "tokOutput": "#fb923c",
+      "tokCacheWrite": "#a78bfa",
+      "tokCacheRead": "#fbbf24",
+      "costColor": "#fbbf24",
+      "hitColor": "#60a5fa"
+    }
   }
 }

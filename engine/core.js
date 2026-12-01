@@ -178,6 +178,26 @@
   const ornamentPseudoCss = (sel, top, _right, w, h, imgUrl, z) =>
     pseudoOrnCss(sel, `top: ${top}px; left: 90%; transform: translateX(-50%); width: ${w}px; height: ${h}px`, imgUrl, z);
 
+  function getUsagePalette(themeOverride) {
+    const th = themeOverride || THEMES[getState().themeName] || THEMES[DEFAULT_THEME_KEY] || {};
+    const p = th.usagePalette || {};
+    const primary = th.primary || '#a78bfa';
+    const secondary = th.secondary || '#38bdf8';
+    return {
+      quotaRing: p.quotaRing || secondary,
+      quotaBar: p.quotaBar || `linear-gradient(90deg, ${secondary} 0%, ${primary} 100%)`,
+      quotaDot: p.quotaDot || secondary,
+      quotaWarn: p.quotaWarn || primary,
+      quotaLow: p.quotaLow || '#fb7185',
+      tokInput: p.tokInput || secondary,
+      tokOutput: p.tokOutput || primary,
+      tokCacheWrite: p.tokCacheWrite || '#a5b4fc',
+      tokCacheRead: p.tokCacheRead || (th.isLight ? '#6366f1' : '#c4b5fd'),
+      costColor: p.costColor || primary,
+      hitColor: p.hitColor || secondary,
+    };
+  }
+
   function getState() {
     const init = window.__AGY_INITIAL_CONFIG__ || {};
     const st = {};
@@ -751,6 +771,7 @@
       }
     `;
 
+    const uPal = getUsagePalette(mainTheme);
     styleEl.textContent = `
       ${wpCss}
       .agy-shell :is(aside, [data-sidebar="true"], .bg-sidebar) {
@@ -918,8 +939,8 @@
       .settings-modal-container[data-agy-usage-tab="1"] div.grow.w-full > :not(#agy-usage-inline-pane) { display: none !important; }
       .settings-modal-container[data-agy-usage-tab="1"] #agy-usage-inline-pane { display: block !important; }
       #agy-usage-inline-pane .agy-us-card { background: ${mainTheme.cardBg || 'rgba(15, 23, 42, 0.72)'}; border: 1px solid ${cardBorder}; border-radius: 14px; padding: 14px 16px; }
-      #agy-usage-inline-pane .agy-us-seg-wrap { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: ${mainTheme.inputGlassBg || 'rgba(10, 15, 28, 0.65)'}; border: 1px solid ${cardBorder}; }
-      #agy-usage-inline-pane .agy-us-seg-btn { padding: 4px 12px; border-radius: 7px; font-size: 12px; font-weight: 500; border: none; cursor: pointer; background: transparent; color: ${uiMutedInk}; transition: background-color 0.14s ease, color 0.14s ease; }
+      #agy-usage-inline-pane .agy-us-seg-wrap { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: ${mainTheme.inputGlassBg || 'rgba(10, 15, 28, 0.65)'}; border: 1px solid ${cardBorder}; flex-shrink: 0; }
+      #agy-usage-inline-pane .agy-us-seg-btn { padding: 4px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 500; border: none; cursor: pointer; background: transparent; color: ${uiMutedInk}; white-space: nowrap; flex-shrink: 0; transition: background-color 0.14s ease, color 0.14s ease; }
       #agy-usage-inline-pane .agy-us-seg-btn[data-active="1"] { background: ${mainTheme.cardSelectedBg || mainTheme.primary}; color: ${isLight ? uiInk : '#ffffff'}; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor}; }
       #agy-usage-inline-pane .agy-us-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
       #agy-usage-inline-pane .agy-us-stat-val { font-size: 22px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: ${isLight ? uiInk : '#ffffff'}; }
@@ -1009,14 +1030,14 @@
       }
       .agy-shell .agy-gemini-quota .agy-gq-arc {
         fill: none !important; stroke-width: 2.4 !important; stroke-linecap: round !important;
-        stroke: ${isLight ? '#16a34a' : '#4ade80'} !important;
+        stroke: ${uPal.quotaRing} !important;
         transition: stroke-dashoffset 0.35s ease, stroke 0.2s ease, opacity 0.2s ease !important;
       }
       .agy-shell .agy-gemini-quota .agy-gq-item[data-empty="1"] .agy-gq-arc { opacity: 0 !important; }
       .agy-shell .agy-gemini-quota .agy-gq-item[data-low="1"] .agy-gq-track { stroke: rgba(239, 68, 68, 0.32) !important; }
       .agy-shell .agy-gemini-quota .agy-gq-item[data-low="1"] .agy-gq-arc {
-        stroke: ${isLight ? '#dc2626' : '#ef4444'} !important;
-        filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.55));
+        stroke: ${uPal.quotaLow} !important;
+        filter: drop-shadow(0 0 3px ${uPal.quotaLow});
       }
       .agy-shell .agy-gemini-quota .agy-gq-pct {
         position: absolute !important; inset: 0 !important;
@@ -1082,6 +1103,13 @@
 
     syncTitleBarOverlay(st);
     scheduleTitleBarSync(st);
+    const openUsage = document.getElementById('agy-usage-inline-inner');
+    if (openUsage?.isConnected && document.querySelector('.settings-modal-container[data-agy-usage-tab="1"]')) {
+      try { renderUsagePanel(openUsage); } catch {}
+    }
+    if (window.__AGY_QUOTA_RT__?.hoverTarget?.isConnected) {
+      try { updateQuotaTooltipContent(); } catch {}
+    }
   }
 
   function syncTitleBarOverlay(stOverride) {
@@ -2010,17 +2038,18 @@
   }
 
   function buildTooltipRow(label, bucket) {
+    const uPal = getUsagePalette();
     const row = mkEl('div', 'agy-qt-row');
     const top = mkEl('div', 'agy-qt-top');
     const name = mkEl('span', 'agy-qt-name');
     const dot = mkEl('span', 'agy-qt-dot');
     const hasPct = bucket && bucket.pct !== null;
     const isLow = hasPct && (typeof bucket.isLow === 'boolean' ? bucket.isLow : bucket.pct < 20);
-    dot.style.background = !hasPct ? '#94a3b8' : (isLow ? '#ef4444' : '#22c55e');
+    dot.style.background = !hasPct ? '#94a3b8' : (isLow ? uPal.quotaLow : uPal.quotaDot);
     name.append(dot, mkEl('span', '', label));
 
     const pctEl = mkEl('span', 'agy-qt-pct', hasPct ? (bucket.pctText || `${bucket.pct}% left`) : 'Unavailable');
-    if (isLow) pctEl.style.color = '#f87171';
+    if (isLow) pctEl.style.color = uPal.quotaLow;
     top.append(name, pctEl);
     row.appendChild(top);
 
@@ -2077,11 +2106,12 @@
         mkEl('span', 'agy-qt-pct', formatCompactTokens(totalTok)),
       );
 
+      const uPal = getUsagePalette();
       const segs = [
-        { label: 'Input', val: c.totalIn, color: '#3b82f6' },
-        { label: 'Output', val: c.totalOut, color: '#f97316' },
-        ...(cw > 0 ? [{ label: 'Cache write', val: cw, color: '#14b8a6' }] : []),
-        { label: 'Cache read', val: c.totalCache, color: '#eab308' },
+        { label: 'Input', val: c.totalIn, color: uPal.tokInput },
+        { label: 'Output', val: c.totalOut, color: uPal.tokOutput },
+        ...(cw > 0 ? [{ label: 'Cache write', val: cw, color: uPal.tokCacheWrite }] : []),
+        { label: 'Cache read', val: c.totalCache, color: uPal.tokCacheRead },
       ];
 
       const bar = mkEl('div', 'agy-qt-tok-bar');
@@ -2565,6 +2595,8 @@
       });
     }
 
+    const uPal = getUsagePalette();
+
     // 1. Live Quota Limits Card (5h & Weekly)
     const quotaCard = mkEl('div', 'agy-us-card flex flex-col gap-3');
     quotaCard.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75', 'Live Quota Limits'));
@@ -2580,7 +2612,7 @@
       const track = mkEl('div', 'agy-us-qtrack');
       const fill = mkEl('div', 'agy-us-qfill');
       fill.style.width = `${hasPct ? bucket.pct : 0}%`;
-      fill.style.background = !hasPct ? '#64748b' : (bucket.pct < 20 ? '#ef4444' : (usedPct > 65 ? '#f59e0b' : '#22c55e'));
+      fill.style.background = !hasPct ? '#64748b' : (bucket.pct < 20 ? uPal.quotaLow : (usedPct > 65 ? uPal.quotaWarn : uPal.quotaBar));
       track.appendChild(fill);
       wrap.append(row, track);
       return wrap;
@@ -2610,8 +2642,8 @@
     grid.append(
       mkStat(String(stats.turns), 'Turns'),
       mkStat(String(stats.chats), 'Chats'),
-      mkStat(formatUsd(stats.usd), 'Est. Cost', '#fbbf24'),
-      mkStat(`${stats.cacheHitPct}%`, 'Cache hit', '#22c55e'),
+      mkStat(formatUsd(stats.usd), 'Est. Cost', uPal.costColor),
+      mkStat(`${stats.cacheHitPct}%`, 'Cache hit', uPal.hitColor),
     );
     tokCard.appendChild(grid);
 
@@ -2620,10 +2652,10 @@
     tokHead.append(mkEl('span', '', 'Tokens'), mkEl('span', 'font-semibold', formatCompactTokens(stats.totalTok)));
 
     const segs = [
-      { label: 'Input', val: stats.inTok, color: '#3b82f6' },
-      { label: 'Output', val: stats.outTok, color: '#f97316' },
-      ...(stats.cwTok > 0 ? [{ label: 'Cache write', val: stats.cwTok, color: '#14b8a6' }] : []),
-      { label: 'Cache read', val: stats.cacheTok, color: '#eab308' },
+      { label: 'Input', val: stats.inTok, color: uPal.tokInput },
+      { label: 'Output', val: stats.outTok, color: uPal.tokOutput },
+      ...(stats.cwTok > 0 ? [{ label: 'Cache write', val: stats.cwTok, color: uPal.tokCacheWrite }] : []),
+      { label: 'Cache read', val: stats.cacheTok, color: uPal.tokCacheRead },
     ];
     const bar = mkEl('div', 'agy-us-bar');
     const legend = mkEl('div', 'agy-us-legend');
@@ -2730,7 +2762,7 @@
         mkEl('span', '', `${stats.turns} turns \u00b7 ${formatCompactTokens(stats.totalTok)} tok \u00b7 `),
       );
       const totUsd = mkEl('span', '', formatUsd(stats.usd));
-      totUsd.style.color = '#fbbf24';
+      totUsd.style.color = uPal.costColor;
       totVal.appendChild(totUsd);
       totRow.append(totLbl, totVal);
       mCard.appendChild(totRow);
