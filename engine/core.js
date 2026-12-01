@@ -2404,6 +2404,112 @@
 
   let activeUsageWindow = '5h';
   let activeRankMode = 'chats';
+  let usageSyncInFlight = false;
+  let usageAutoSyncedOnce = false;
+
+  function parseSidebarTimeMs(text) {
+    const s = String(text || '').trim().toLowerCase();
+    if (!s) return null;
+    if (s === 'now' || s === 'just now') return Date.now();
+    const m = s.match(/^(\d+)\s*(s|sec|m|min|h|hr|d|w|mo|y)$/i);
+    if (!m) return null;
+    const n = Number(m[1]);
+    const u = m[2].toLowerCase();
+    const unitMs = u.startsWith('s') ? 1000
+      : u.startsWith('m') && u !== 'mo' ? 60000
+      : u.startsWith('h') ? 3600000
+      : u === 'd' ? 86400000
+      : u === 'w' ? 7 * 86400000
+      : u === 'mo' ? 30 * 86400000
+      : 365 * 86400000;
+    return Date.now() - n * unitMs;
+  }
+
+  function collectSidebarChats() {
+    const map = new Map();
+    document.querySelectorAll('.agy-shell .bg-sidebar a[href*="/c/"]').forEach((a) => {
+      const href = a.getAttribute('href') || '';
+      const m = href.match(/\/c\/([^/?#]+)/);
+      if (!m) return;
+      const cid = m[1];
+      if (map.has(cid)) return;
+      const qIdx = href.indexOf('?');
+      const qProj = qIdx !== -1 ? new URLSearchParams(href.slice(qIdx + 1)).get('project') : '';
+      const project = qProj
+        ? qProj.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+        : 'No Project';
+      let approxTs = null;
+      let title = '';
+      const row = a.closest('.agy-sidebar-row') || a;
+      row.querySelectorAll('span, div').forEach((el) => {
+        if (el.children.length > 0) return;
+        const t = (el.textContent || '').trim();
+        if (!t) return;
+        const parsed = parseSidebarTimeMs(t);
+        if (parsed !== null) {
+          approxTs = parsed;
+        } else if (!title && t.length > 1) {
+          title = t;
+        }
+      });
+      if (!title) title = (a.textContent || '').trim().split('\n')[0] || `Chat ${cid.slice(0, 8)}`;
+      map.set(cid, { cid, title, project, url: href, approxTs });
+    });
+    return Array.from(map.values());
+  }
+
+  async function syncAllSidebarChats(onProgress) {
+    if (usageSyncInFlight) return;
+    usageSyncInFlight = true;
+    try {
+      const chats = collectSidebarChats();
+      const cutoff = Date.now() - SEVEN_DAYS_MS;
+      const targets = chats.filter((c) => c.approxTs === null || c.approxTs >= cutoff);
+      if (!targets.length) return;
+      const ctrl = new AbortController();
+      const token = readCsrfToken() || await refreshCsrfToken(ctrl.signal);
+      const ledger = loadUsageLedger();
+      const meta = loadUsageMeta();
+      let dirty = false;
+      let done = 0;
+
+      const batchSize = 3;
+      for (let i = 0; i < targets.length; i += batchSize) {
+        const batch = targets.slice(i, i + batchSize);
+        await Promise.all(batch.map(async (c) => {
+          try {
+            meta[c.cid] = { title: c.title, project: c.project, url: c.url };
+            const resp = await postLsRpc(CTX_RPC_URL, { cascadeId: c.cid, generatorMetadataOffset: 0 }, token, ctrl.signal);
+            if (!resp.ok) return;
+            const json = await resp.json();
+            const list = Array.isArray(json?.generatorMetadata) ? json.generatorMetadata : [];
+            const fallbackTs = c.approxTs || Date.now();
+            for (let idx = 0; idx < list.length; idx += 1) {
+              const item = list[idx];
+              const tc = calcTurnUsageCost(item?.chatModel);
+              if (!tc) continue;
+              const turnKey = `${c.cid}:${idx}`;
+              if (!ledger[turnKey]) {
+                const rawTs = item?.chatModel?.timestamp || item?.timestamp || item?.createdAt || item?.chatModel?.chatStartMetadata?.createdAt;
+                const parsedTs = rawTs ? Date.parse(rawTs) : NaN;
+                const ts = Number.isFinite(parsedTs) ? parsedTs : fallbackTs;
+                ledger[turnKey] = [ts, tc.inTok, tc.outTok, tc.cacheWriteTok || 0, tc.cacheTok, +tc.usd.toFixed(6), tc.label || 'Gemini'];
+                dirty = true;
+              }
+            }
+          } catch {}
+          finally {
+            done += 1;
+            onProgress?.(done, targets.length);
+          }
+        }));
+      }
+      try { localStorage.setItem(USAGE_META_KEY, JSON.stringify(meta)); } catch {}
+      if (dirty) saveUsageLedger(ledger);
+    } finally {
+      usageSyncInFlight = false;
+    }
+  }
   function renderUsagePanel(container) {
     if (!container) return;
     container.textContent = '';
@@ -2426,17 +2532,38 @@
     btn1w.addEventListener('click', () => { activeUsageWindow = '1w'; renderUsagePanel(container); });
     segWrap.append(btn5h, btn1w);
 
+    const syncBtn = mkEl('button', 'agy-us-seg-btn', usageSyncInFlight ? 'Syncing...' : 'Sync All');
+    syncBtn.type = 'button';
+    syncBtn.style.border = '1px solid rgba(180,220,255,0.22)';
+    syncBtn.addEventListener('click', async () => {
+      if (usageSyncInFlight) return;
+      syncBtn.textContent = 'Syncing...';
+      await syncAllSidebarChats((d, tot) => { syncBtn.textContent = `${d}/${tot}`; });
+      renderUsagePanel(container);
+    });
+
     const refreshBtn = mkEl('button', 'agy-us-seg-btn', 'Refresh');
     refreshBtn.type = 'button';
     refreshBtn.style.border = '1px solid rgba(180,220,255,0.22)';
     refreshBtn.addEventListener('click', async () => {
       refreshBtn.textContent = '...';
-      await refreshGeminiQuota(true);
+      await Promise.all([
+        refreshGeminiQuota(true),
+        syncAllSidebarChats((d, tot) => { syncBtn.textContent = `${d}/${tot}`; }),
+      ]);
       renderUsagePanel(container);
     });
-    actions.append(segWrap, refreshBtn);
+    actions.append(segWrap, syncBtn, refreshBtn);
     topBar.append(titleWrap, actions);
     container.appendChild(topBar);
+
+    if (!usageAutoSyncedOnce && !usageSyncInFlight) {
+      usageAutoSyncedOnce = true;
+      syncBtn.textContent = 'Syncing...';
+      syncAllSidebarChats((d, tot) => { syncBtn.textContent = `${d}/${tot}`; }).then(() => {
+        if (container.isConnected) renderUsagePanel(container);
+      });
+    }
 
     // 1. Live Quota Limits Card (5h & Weekly)
     const quotaCard = mkEl('div', 'agy-us-card flex flex-col gap-3');
