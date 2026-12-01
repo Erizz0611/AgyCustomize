@@ -2308,10 +2308,14 @@
     return { label, usd, inTok, cacheTok, cacheWriteTok, outTok };
   }
 
-  const USAGE_LEDGER_KEY = 'agy_usage_ledger_v1';
-  const USAGE_META_KEY = 'agy_usage_meta_v1';
+  const USAGE_LEDGER_KEY = 'agy_usage_ledger_v2';
+  const USAGE_META_KEY = 'agy_usage_meta_v2';
   const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+  try {
+    localStorage.removeItem('agy_usage_ledger_v1');
+    localStorage.removeItem('agy_usage_meta_v1');
+  } catch {}
 
   function loadUsageLedger() {
     try {
@@ -2378,10 +2382,37 @@
     } catch {}
   }
 
-  function aggregateUsage(windowMs) {
+  function getUsageWindowBounds(mode) {
+    const now = Date.now();
+    if (mode === '5h') {
+      const bucket = quotaRt.data?.fiveH;
+      const resetMs = bucket?.resetTime ? Date.parse(bucket.resetTime) : NaN;
+      if (Number.isFinite(resetMs) && resetMs > now && resetMs - now <= FIVE_HOURS_MS + 120000) {
+        return { cutoff: resetMs - FIVE_HOURS_MS, synced: true };
+      }
+      if (bucket && bucket.pct === 100 && !bucket.resetTime) {
+        return { cutoff: now, synced: true };
+      }
+      return { cutoff: now - FIVE_HOURS_MS, synced: false };
+    }
+    const bucket = quotaRt.data?.oneW;
+    const resetMs = bucket?.resetTime ? Date.parse(bucket.resetTime) : NaN;
+    if (Number.isFinite(resetMs) && resetMs > now && resetMs - now <= SEVEN_DAYS_MS + 120000) {
+      return { cutoff: resetMs - SEVEN_DAYS_MS, synced: true };
+    }
+    return { cutoff: now - SEVEN_DAYS_MS, synced: false };
+  }
+
+  function formatSinceClock(ms) {
+    try {
+      return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch { return ''; }
+  }
+
+  function aggregateUsage(cutoffMs) {
     const ledger = loadUsageLedger();
     const meta = loadUsageMeta();
-    const cutoff = Date.now() - windowMs;
+    const cutoff = Number.isFinite(cutoffMs) ? cutoffMs : (Date.now() - FIVE_HOURS_MS);
     const chats = new Set();
     const byModel = {};
     const byChat = {};
@@ -2434,112 +2465,7 @@
 
   let activeUsageWindow = '5h';
   let activeRankMode = 'chats';
-  let usageSyncInFlight = false;
-  let usageAutoSyncedOnce = false;
 
-  function parseSidebarTimeMs(text) {
-    const s = String(text || '').trim().toLowerCase();
-    if (!s) return null;
-    if (s === 'now' || s === 'just now') return Date.now();
-    const m = s.match(/^(\d+)\s*(s|sec|m|min|h|hr|d|w|mo|y)$/i);
-    if (!m) return null;
-    const n = Number(m[1]);
-    const u = m[2].toLowerCase();
-    const unitMs = u.startsWith('s') ? 1000
-      : u.startsWith('m') && u !== 'mo' ? 60000
-      : u.startsWith('h') ? 3600000
-      : u === 'd' ? 86400000
-      : u === 'w' ? 7 * 86400000
-      : u === 'mo' ? 30 * 86400000
-      : 365 * 86400000;
-    return Date.now() - n * unitMs;
-  }
-
-  function collectSidebarChats() {
-    const map = new Map();
-    document.querySelectorAll('.agy-shell .bg-sidebar a[href*="/c/"]').forEach((a) => {
-      const href = a.getAttribute('href') || '';
-      const m = href.match(/\/c\/([^/?#]+)/);
-      if (!m) return;
-      const cid = m[1];
-      if (map.has(cid)) return;
-      const qIdx = href.indexOf('?');
-      const qProj = qIdx !== -1 ? new URLSearchParams(href.slice(qIdx + 1)).get('project') : '';
-      const project = qProj
-        ? qProj.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-        : 'No Project';
-      let approxTs = null;
-      let title = '';
-      const row = a.closest('.agy-sidebar-row') || a;
-      row.querySelectorAll('span, div').forEach((el) => {
-        if (el.children.length > 0) return;
-        const t = (el.textContent || '').trim();
-        if (!t) return;
-        const parsed = parseSidebarTimeMs(t);
-        if (parsed !== null) {
-          approxTs = parsed;
-        } else if (!title && t.length > 1) {
-          title = t;
-        }
-      });
-      if (!title) title = (a.textContent || '').trim().split('\n')[0] || `Chat ${cid.slice(0, 8)}`;
-      map.set(cid, { cid, title, project, url: href, approxTs });
-    });
-    return Array.from(map.values());
-  }
-
-  async function syncAllSidebarChats(onProgress) {
-    if (usageSyncInFlight) return;
-    usageSyncInFlight = true;
-    try {
-      const chats = collectSidebarChats();
-      const cutoff = Date.now() - SEVEN_DAYS_MS;
-      const targets = chats.filter((c) => c.approxTs === null || c.approxTs >= cutoff);
-      if (!targets.length) return;
-      const ctrl = new AbortController();
-      const token = readCsrfToken() || await refreshCsrfToken(ctrl.signal);
-      const ledger = loadUsageLedger();
-      const meta = loadUsageMeta();
-      let dirty = false;
-      let done = 0;
-
-      const batchSize = 3;
-      for (let i = 0; i < targets.length; i += batchSize) {
-        const batch = targets.slice(i, i + batchSize);
-        await Promise.all(batch.map(async (c) => {
-          try {
-            meta[c.cid] = { title: c.title, project: c.project, url: c.url };
-            const resp = await postLsRpc(CTX_RPC_URL, { cascadeId: c.cid, generatorMetadataOffset: 0 }, token, ctrl.signal);
-            if (!resp.ok) return;
-            const json = await resp.json();
-            const list = Array.isArray(json?.generatorMetadata) ? json.generatorMetadata : [];
-            const fallbackTs = c.approxTs || Date.now();
-            for (let idx = 0; idx < list.length; idx += 1) {
-              const item = list[idx];
-              const tc = calcTurnUsageCost(item?.chatModel);
-              if (!tc) continue;
-              const turnKey = `${c.cid}:${idx}`;
-              if (!ledger[turnKey]) {
-                const rawTs = item?.chatModel?.timestamp || item?.timestamp || item?.createdAt || item?.chatModel?.chatStartMetadata?.createdAt;
-                const parsedTs = rawTs ? Date.parse(rawTs) : NaN;
-                const ts = Number.isFinite(parsedTs) ? parsedTs : fallbackTs;
-                ledger[turnKey] = [ts, tc.inTok, tc.outTok, tc.cacheWriteTok || 0, tc.cacheTok, +tc.usd.toFixed(6), tc.label || 'Gemini'];
-                dirty = true;
-              }
-            }
-          } catch {}
-          finally {
-            done += 1;
-            onProgress?.(done, targets.length);
-          }
-        }));
-      }
-      try { localStorage.setItem(USAGE_META_KEY, JSON.stringify(meta)); } catch {}
-      if (dirty) saveUsageLedger(ledger);
-    } finally {
-      usageSyncInFlight = false;
-    }
-  }
   function renderUsagePanel(container) {
     if (!container) return;
     container.textContent = '';
@@ -2547,7 +2473,7 @@
     const topBar = mkEl('div', 'flex items-center justify-between gap-3');
     const titleWrap = mkEl('div');
     const h2 = mkEl('h2', 'text-lg font-semibold', 'Usage');
-    const sub = mkEl('div', 'text-xs opacity-75', 'Live quota limits & local token / estimated cost summary');
+    const sub = mkEl('div', 'text-xs opacity-75', 'Live quota limits & live-tracked token / estimated cost summary');
     titleWrap.append(h2, sub);
 
     const actions = mkEl('div', 'flex items-center gap-2');
@@ -2562,38 +2488,17 @@
     btn1w.addEventListener('click', () => { activeUsageWindow = '1w'; renderUsagePanel(container); });
     segWrap.append(btn5h, btn1w);
 
-    const syncBtn = mkEl('button', 'agy-us-seg-btn', usageSyncInFlight ? 'Syncing...' : 'Sync All');
-    syncBtn.type = 'button';
-    syncBtn.style.border = '1px solid rgba(180,220,255,0.22)';
-    syncBtn.addEventListener('click', async () => {
-      if (usageSyncInFlight) return;
-      syncBtn.textContent = 'Syncing...';
-      await syncAllSidebarChats((d, tot) => { syncBtn.textContent = `${d}/${tot}`; });
-      renderUsagePanel(container);
-    });
-
     const refreshBtn = mkEl('button', 'agy-us-seg-btn', 'Refresh');
     refreshBtn.type = 'button';
     refreshBtn.style.border = '1px solid rgba(180,220,255,0.22)';
     refreshBtn.addEventListener('click', async () => {
       refreshBtn.textContent = '...';
-      await Promise.all([
-        refreshGeminiQuota(true),
-        syncAllSidebarChats((d, tot) => { syncBtn.textContent = `${d}/${tot}`; }),
-      ]);
+      await refreshGeminiQuota(true, false);
       renderUsagePanel(container);
     });
-    actions.append(segWrap, syncBtn, refreshBtn);
+    actions.append(segWrap, refreshBtn);
     topBar.append(titleWrap, actions);
     container.appendChild(topBar);
-
-    if (!usageAutoSyncedOnce && !usageSyncInFlight) {
-      usageAutoSyncedOnce = true;
-      syncBtn.textContent = 'Syncing...';
-      syncAllSidebarChats((d, tot) => { syncBtn.textContent = `${d}/${tot}`; }).then(() => {
-        if (container.isConnected) renderUsagePanel(container);
-      });
-    }
 
     const uPal = getUsagePalette();
 
@@ -2623,10 +2528,13 @@
     );
     container.appendChild(quotaCard);
 
-    // 2. Claude-style Activity & Tokens Card for selected window (5h or 1w)
-    const winMs = activeUsageWindow === '5h' ? FIVE_HOURS_MS : SEVEN_DAYS_MS;
-    const winTitle = activeUsageWindow === '5h' ? 'Activity & Tokens (Last 5 Hours)' : 'Activity & Tokens (Last 7 Days)';
-    const stats = aggregateUsage(winMs);
+    // 2. Claude-style Activity & Tokens Card for selected window (synced to reset cycles)
+    const winBounds = getUsageWindowBounds(activeUsageWindow);
+    const sinceTxt = winBounds.synced ? formatSinceClock(winBounds.cutoff) : '';
+    const winTitle = activeUsageWindow === '5h'
+      ? (winBounds.synced && sinceTxt ? `Activity & Tokens (Current 5h Cycle · Since ${sinceTxt})` : 'Activity & Tokens (Last 5 Hours)')
+      : (winBounds.synced ? 'Activity & Tokens (Current Weekly Cycle)' : 'Activity & Tokens (Last 7 Days)');
+    const stats = aggregateUsage(winBounds.cutoff);
 
     const tokCard = mkEl('div', 'agy-us-card flex flex-col gap-4');
     tokCard.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75', winTitle));
@@ -2771,7 +2679,7 @@
 
     // 5. Footer note + Reset button
     const foot = mkEl('div', 'flex items-center justify-between gap-3 text-xs opacity-70 pt-1');
-    foot.appendChild(mkEl('span', '', 'Token & cost totals are tracked locally across chats (rolling 7-day window).'));
+    foot.appendChild(mkEl('span', '', 'Live-tracked locally from new turns only · synced to your 5h / weekly reset windows.'));
     const resetBtn = mkEl('button', 'agy-us-seg-btn', 'Reset Stats');
     resetBtn.type = 'button';
     resetBtn.style.border = '1px solid rgba(239,68,68,0.35)';
@@ -2790,6 +2698,7 @@
   function resetContextRuntime(cascadeId) {
     quotaRt.ctxCascadeId = cascadeId || null;
     quotaRt.ctxOffset = 0;
+    quotaRt.ctxBaselineReady = false;
     quotaRt.ctx = null;
     quotaRt.hit = null;
     quotaRt.speed = null;
@@ -2798,7 +2707,7 @@
     quotaRt.ctxMaxTokens = 0;
   }
 
-  async function fetchContextUsage(token, signal) {
+  async function fetchContextUsage(token, signal, isTurnComplete = false) {
     const cascadeId = getCurrentCascadeId();
     if (!cascadeId) {
       resetContextRuntime(null);
@@ -2812,13 +2721,16 @@
     if (!resp.ok) return;
     const json = await resp.json();
     const list = Array.isArray(json?.generatorMetadata) ? json.generatorMetadata : [];
+    const shouldRecord = Boolean(quotaRt.ctxBaselineReady || isTurnComplete);
+    quotaRt.ctxBaselineReady = true;
     if (list.length > 0) {
       const startOffset = quotaRt.ctxOffset;
       quotaRt.ctxOffset += list.length;
       const costAcc = quotaRt.cost || { lastUsd: 0, sessionUsd: 0, lastModel: '', lastIn: 0, lastCache: 0, lastCacheWrite: 0, lastOut: 0, totalIn: 0, totalCache: 0, totalCacheWrite: 0, totalOut: 0 };
-      const ledger = loadUsageLedger();
+      const ledger = shouldRecord ? loadUsageLedger() : null;
       let ledgerDirty = false;
       let hasCost = false;
+      const nowMs = Date.now();
       for (let idx = 0; idx < list.length; idx += 1) {
         const item = list[idx];
         const tc = calcTurnUsageCost(item?.chatModel);
@@ -2835,16 +2747,15 @@
         costAcc.totalCache += tc.cacheTok;
         costAcc.totalCacheWrite = (costAcc.totalCacheWrite || 0) + (tc.cacheWriteTok || 0);
         costAcc.totalOut += tc.outTok;
-        const turnKey = `${cascadeId}:${startOffset + idx}`;
-        if (!ledger[turnKey]) {
-          const rawTs = item?.chatModel?.timestamp || item?.timestamp;
-          const parsedTs = rawTs ? Date.parse(rawTs) : NaN;
-          const ts = Number.isFinite(parsedTs) ? parsedTs : Date.now();
-          ledger[turnKey] = [ts, tc.inTok, tc.outTok, tc.cacheWriteTok || 0, tc.cacheTok, +tc.usd.toFixed(6), tc.label || 'Gemini'];
-          ledgerDirty = true;
+        if (shouldRecord && ledger) {
+          const turnKey = `${cascadeId}:${startOffset + idx}`;
+          if (!ledger[turnKey]) {
+            ledger[turnKey] = [nowMs, tc.inTok, tc.outTok, tc.cacheWriteTok || 0, tc.cacheTok, +tc.usd.toFixed(6), tc.label || 'Gemini'];
+            ledgerDirty = true;
+          }
         }
       }
-      if (ledgerDirty) saveUsageLedger(ledger);
+      if (ledgerDirty && ledger) saveUsageLedger(ledger);
       if (hasCost) quotaRt.cost = costAcc;
       const next = extractContextFromMetadata(list);
       if (next) {
@@ -2857,7 +2768,7 @@
     }
   }
 
-  async function refreshGeminiQuota(forceRefresh = false) {
+  async function refreshGeminiQuota(forceRefresh = false, isTurnComplete = false) {
     if (quotaRt.disabled) return;
     if (quotaRt.inFlight) return quotaRt.inFlight;
     quotaRt.loading = true;
@@ -2871,7 +2782,7 @@
         const token = readCsrfToken() || await refreshCsrfToken(ctrl.signal);
         const [resp] = await Promise.all([
           postLsRpc(QUOTA_RPC_URL, { forceRefresh: Boolean(forceRefresh) }, token, ctrl.signal),
-          fetchContextUsage(token, ctrl.signal).catch(() => {}),
+          fetchContextUsage(token, ctrl.signal, isTurnComplete).catch(() => {}),
         ]);
         if (resp.ok) {
           const json = await resp.json();
@@ -2916,7 +2827,7 @@
         }
         const runFetch = () => {
           window.__AGY_QUOTA_IDLE__ = 0;
-          if (!quotaRt.disabled) refreshGeminiQuota(force);
+          if (!quotaRt.disabled) refreshGeminiQuota(force, false);
         };
         if (cidChanged && typeof window.requestIdleCallback === 'function') {
           window.__AGY_QUOTA_IDLE__ = window.requestIdleCallback(runFetch, { timeout: 260 });
@@ -2935,7 +2846,7 @@
     if (quotaRt.wasRunning && !isRunning) {
       clearTimeout(quotaRt.turnTimer);
       quotaRt.turnTimer = setTimeout(() => {
-        if (!quotaRt.disabled) refreshGeminiQuota(true);
+        if (!quotaRt.disabled) refreshGeminiQuota(true, true);
       }, 1500);
     }
     quotaRt.wasRunning = isRunning;
