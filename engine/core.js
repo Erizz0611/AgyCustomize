@@ -2720,6 +2720,20 @@
         );
         mCard.appendChild(row);
       });
+      const totRow = mkEl('div', 'agy-us-tbl-row');
+      totRow.style.borderTopWidth = '1.5px';
+      totRow.style.paddingTop = '8px';
+      totRow.style.marginTop = '2px';
+      const totLbl = mkEl('span', 'font-semibold', 'Total');
+      const totVal = mkEl('span', 'font-semibold');
+      totVal.append(
+        mkEl('span', '', `${stats.turns} turns \u00b7 ${formatCompactTokens(stats.totalTok)} tok \u00b7 `),
+      );
+      const totUsd = mkEl('span', '', formatUsd(stats.usd));
+      totUsd.style.color = '#fbbf24';
+      totVal.appendChild(totUsd);
+      totRow.append(totLbl, totVal);
+      mCard.appendChild(totRow);
       container.appendChild(mCard);
     }
 
