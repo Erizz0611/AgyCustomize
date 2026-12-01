@@ -932,6 +932,15 @@
       #agy-usage-inline-pane .agy-us-leg-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
       #agy-usage-inline-pane .agy-us-sq { width: 9px; height: 9px; border-radius: 2.5px; flex-shrink: 0; }
       #agy-usage-inline-pane .agy-us-tbl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid ${softLine}; font-size: 12px; }
+      #agy-usage-inline-pane .agy-us-rank-head,
+      #agy-usage-inline-pane .agy-us-rank-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.1fr) 74px 52px; gap: 10px; align-items: center; }
+      #agy-usage-inline-pane .agy-us-rank-head { font-size: 11px; color: ${uiMutedInk}; opacity: 0.72; padding-bottom: 6px; }
+      #agy-usage-inline-pane .agy-us-rank-row { padding: 8px 0; border-top: 1px solid ${softLine}; font-size: 12px; }
+      #agy-usage-inline-pane .agy-us-rank-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: ${isLight ? uiInk : '#ffffff'}; }
+      #agy-usage-inline-pane .agy-us-rank-share { text-align: right; font-variant-numeric: tabular-nums; color: ${uiMutedInk}; opacity: 0.9; }
+      #agy-usage-inline-pane .agy-us-rank-sub { color: ${uiMutedInk}; opacity: 0.78; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+      #agy-usage-inline-pane .agy-us-thread-link { color: ${isLight ? uiInk : '#f8fafc'}; text-decoration: underline; text-decoration-color: ${cardBorder}; text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; background: none; border: none; padding: 0; text-align: left; font: inherit; }
+      #agy-usage-inline-pane .agy-us-thread-link:hover { color: ${mainTheme.primary}; text-decoration-color: ${mainTheme.primary}; }
       .settings-modal-container .bg-sidebar button:hover:not([data-agy-active="1"]) { background: ${sidebarHoverBg} !important; }
       .settings-modal-container :is(.agy-card, .bg-card, .bg-popover) { background: ${mainTheme.cardBg || 'rgba(15, 23, 42, 0.72)'} !important; border-color: ${mainTheme.aiCardBorder || 'rgba(180, 220, 255, 0.18)'} !important; }
       .settings-modal-container :is([class*="border-border"], [class*="divide-border"] > *) { border-color: ${cardBorder} !important; }
@@ -2270,6 +2279,7 @@
   }
 
   const USAGE_LEDGER_KEY = 'agy_usage_ledger_v1';
+  const USAGE_META_KEY = 'agy_usage_meta_v1';
   const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -2281,33 +2291,83 @@
     } catch { return {}; }
   }
 
+  function loadUsageMeta() {
+    try {
+      const raw = localStorage.getItem(USAGE_META_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch { return {}; }
+  }
+
+  function getCurrentChatMeta() {
+    const rawTitle = String(document.title || '').trim();
+    const parts = rawTitle.split(' - ').map((s) => s.trim()).filter(Boolean);
+    if (parts.length && /^antigravity$/i.test(parts[parts.length - 1])) parts.pop();
+    const title = parts[0] || 'Untitled Chat';
+    let project = parts.length >= 2 ? parts[parts.length - 1] : '';
+    if (!project) {
+      const qProj = new URLSearchParams(window.location?.search || '').get('project');
+      if (qProj) project = qProj.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+    if (!project) project = 'No Project';
+    const url = `${window.location?.pathname || ''}${window.location?.search || ''}`;
+    return { title, project, url };
+  }
+
+  function saveChatMeta(cascadeId) {
+    if (!cascadeId) return;
+    try {
+      const meta = loadUsageMeta();
+      const cur = getCurrentChatMeta();
+      const prev = meta[cascadeId];
+      if (!prev || prev.title !== cur.title || prev.project !== cur.project || prev.url !== cur.url) {
+        meta[cascadeId] = cur;
+        localStorage.setItem(USAGE_META_KEY, JSON.stringify(meta));
+      }
+    } catch {}
+  }
+
   function saveUsageLedger(ledger) {
     try {
       const cutoff = Date.now() - SEVEN_DAYS_MS;
       const clean = {};
+      const activeCids = new Set();
       for (const [k, v] of Object.entries(ledger)) {
-        if (Array.isArray(v) && Number(v[0]) >= cutoff) clean[k] = v;
+        if (Array.isArray(v) && Number(v[0]) >= cutoff) {
+          clean[k] = v;
+          activeCids.add(k.split(':')[0]);
+        }
       }
       localStorage.setItem(USAGE_LEDGER_KEY, JSON.stringify(clean));
+      const meta = loadUsageMeta();
+      let metaChanged = false;
+      for (const cid of Object.keys(meta)) {
+        if (!activeCids.has(cid)) { delete meta[cid]; metaChanged = true; }
+      }
+      if (metaChanged) localStorage.setItem(USAGE_META_KEY, JSON.stringify(meta));
     } catch {}
   }
 
   function aggregateUsage(windowMs) {
     const ledger = loadUsageLedger();
+    const meta = loadUsageMeta();
     const cutoff = Date.now() - windowMs;
     const chats = new Set();
     const byModel = {};
+    const byChat = {};
+    const byProject = {};
     let turns = 0, inTok = 0, outTok = 0, cwTok = 0, cacheTok = 0, usd = 0;
     for (const [key, entry] of Object.entries(ledger)) {
       if (!Array.isArray(entry) || Number(entry[0]) < cutoff) continue;
-      const cid = key.split(':')[0];
-      if (cid) chats.add(cid);
+      const cid = key.split(':')[0] || 'unknown';
+      chats.add(cid);
       const iT = Number(entry[1] || 0);
       const oT = Number(entry[2] || 0);
       const wT = Number(entry[3] || 0);
       const cT = Number(entry[4] || 0);
       const uVal = Number(entry[5] || 0);
       const mdl = String(entry[6] || 'Gemini');
+      const turnTok = iT + oT + wT + cT;
       turns += 1;
       inTok += iT;
       outTok += oT;
@@ -2316,16 +2376,34 @@
       usd += uVal;
       if (!byModel[mdl]) byModel[mdl] = { turns: 0, tokens: 0, usd: 0 };
       byModel[mdl].turns += 1;
-      byModel[mdl].tokens += iT + oT + wT + cT;
+      byModel[mdl].tokens += turnTok;
       byModel[mdl].usd += uVal;
+
+      const cm = meta[cid] || { title: `Chat ${cid.slice(0, 8)}`, project: 'No Project', url: `/c/${cid}` };
+      if (!byChat[cid]) byChat[cid] = { cid, title: cm.title, project: cm.project, url: cm.url, turns: 0, tokens: 0, usd: 0 };
+      byChat[cid].turns += 1;
+      byChat[cid].tokens += turnTok;
+      byChat[cid].usd += uVal;
+
+      const pKey = cm.project || 'No Project';
+      if (!byProject[pKey]) byProject[pKey] = { project: pKey, chats: new Set(), turns: 0, tokens: 0, usd: 0 };
+      byProject[pKey].chats.add(cid);
+      byProject[pKey].turns += 1;
+      byProject[pKey].tokens += turnTok;
+      byProject[pKey].usd += uVal;
     }
     const totalTok = inTok + outTok + cwTok + cacheTok;
     const totalIn = inTok + cacheTok;
     const cacheHitPct = totalIn > 0 ? Math.round((cacheTok / totalIn) * 100) : 0;
-    return { turns, chats: chats.size, inTok, outTok, cwTok, cacheTok, totalTok, usd, cacheHitPct, byModel };
+    const topChats = Object.values(byChat).sort((a, b) => b.tokens - a.tokens);
+    const topProjects = Object.values(byProject)
+      .map((p) => ({ project: p.project, chatCount: p.chats.size, turns: p.turns, tokens: p.tokens, usd: p.usd }))
+      .sort((a, b) => b.tokens - a.tokens);
+    return { turns, chats: chats.size, inTok, outTok, cwTok, cacheTok, totalTok, usd, cacheHitPct, byModel, topChats, topProjects };
   }
 
   let activeUsageWindow = '5h';
+  let activeRankMode = 'chats';
   function renderUsagePanel(container) {
     if (!container) return;
     container.textContent = '';
@@ -2441,7 +2519,68 @@
     tokCard.appendChild(tokSec);
     container.appendChild(tokCard);
 
-    // 3. Per-model breakdown (if any)
+    // 3. Top Threads / Top Projects Card (Claude-style table)
+    const rankCard = mkEl('div', 'agy-us-card flex flex-col gap-2');
+    const rankTop = mkEl('div', 'flex items-center justify-between gap-2 mb-1');
+    rankTop.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75', activeRankMode === 'chats' ? 'Top Threads' : 'Top Projects'));
+    const rankSeg = mkEl('div', 'agy-us-seg-wrap');
+    const rChatsBtn = mkEl('button', 'agy-us-seg-btn', 'Threads');
+    rChatsBtn.type = 'button';
+    if (activeRankMode === 'chats') rChatsBtn.dataset.active = '1';
+    const rProjBtn = mkEl('button', 'agy-us-seg-btn', 'Projects');
+    rProjBtn.type = 'button';
+    if (activeRankMode === 'projects') rProjBtn.dataset.active = '1';
+    rChatsBtn.addEventListener('click', () => { activeRankMode = 'chats'; renderUsagePanel(container); });
+    rProjBtn.addEventListener('click', () => { activeRankMode = 'projects'; renderUsagePanel(container); });
+    rankSeg.append(rChatsBtn, rProjBtn);
+    rankTop.appendChild(rankSeg);
+    rankCard.appendChild(rankTop);
+
+    const headRow = mkEl('div', 'agy-us-rank-head');
+    headRow.append(
+      mkEl('span', '', activeRankMode === 'chats' ? 'Threads' : 'Projects'),
+      mkEl('span', '', activeRankMode === 'chats' ? 'Project' : 'Activity'),
+      mkEl('span', 'agy-us-rank-share', 'Tokens'),
+      mkEl('span', 'agy-us-rank-share', 'Share'),
+    );
+    rankCard.appendChild(headRow);
+
+    const rowsData = activeRankMode === 'chats' ? stats.topChats.slice(0, 10) : stats.topProjects.slice(0, 10);
+    if (rowsData.length === 0) {
+      rankCard.appendChild(mkEl('div', 'text-xs opacity-65 py-2', 'No recorded conversations in this window yet. Open or send a message in any chat to record it.'));
+    } else {
+      rowsData.forEach((item) => {
+        const pct = stats.totalTok > 0 ? Math.max(1, Math.round((item.tokens / stats.totalTok) * 100)) : 0;
+        const row = mkEl('div', 'agy-us-rank-row');
+        if (activeRankMode === 'chats') {
+          const link = mkEl('button', 'agy-us-thread-link', item.title);
+          link.type = 'button';
+          link.title = `${item.title} (${item.turns} turns · ${formatUsd(item.usd)})`;
+          link.addEventListener('click', () => {
+            if (item.url) window.location.assign(item.url);
+          });
+          row.append(
+            link,
+            mkEl('span', 'agy-us-rank-sub', `${item.project} \u00b7 ${item.turns}t`),
+            mkEl('span', 'agy-us-rank-num', formatCompactTokens(item.tokens)),
+            mkEl('span', 'agy-us-rank-share', `${pct}%`),
+          );
+        } else {
+          const pName = mkEl('span', 'font-medium truncate', item.project);
+          pName.title = `${item.project} (${formatUsd(item.usd)})`;
+          row.append(
+            pName,
+            mkEl('span', 'agy-us-rank-sub', `${item.chatCount} chat${item.chatCount > 1 ? 's' : ''} \u00b7 ${item.turns}t \u00b7 ${formatUsd(item.usd)}`),
+            mkEl('span', 'agy-us-rank-num', formatCompactTokens(item.tokens)),
+            mkEl('span', 'agy-us-rank-share', `${pct}%`),
+          );
+        }
+        rankCard.appendChild(row);
+      });
+    }
+    container.appendChild(rankCard);
+
+    // 4. Per-model breakdown (if any)
     const modelEntries = Object.entries(stats.byModel).sort((a, b) => b[1].usd - a[1].usd);
     if (modelEntries.length > 0) {
       const mCard = mkEl('div', 'agy-us-card flex flex-col gap-1');
@@ -2457,7 +2596,7 @@
       container.appendChild(mCard);
     }
 
-    // 4. Footer note + Reset button
+    // 5. Footer note + Reset button
     const foot = mkEl('div', 'flex items-center justify-between gap-3 text-xs opacity-70 pt-1');
     foot.appendChild(mkEl('span', '', 'Token & cost totals are tracked locally across chats (rolling 7-day window).'));
     const resetBtn = mkEl('button', 'agy-us-seg-btn', 'Reset Stats');
@@ -2465,7 +2604,10 @@
     resetBtn.style.border = '1px solid rgba(239,68,68,0.35)';
     resetBtn.style.color = '#f87171';
     resetBtn.addEventListener('click', () => {
-      try { localStorage.removeItem(USAGE_LEDGER_KEY); } catch {}
+      try {
+        localStorage.removeItem(USAGE_LEDGER_KEY);
+        localStorage.removeItem(USAGE_META_KEY);
+      } catch {}
       renderUsagePanel(container);
     });
     foot.appendChild(resetBtn);
@@ -2492,6 +2634,7 @@
     if (quotaRt.ctxCascadeId !== cascadeId) {
       resetContextRuntime(cascadeId);
     }
+    saveChatMeta(cascadeId);
     const resp = await postLsRpc(CTX_RPC_URL, { cascadeId, generatorMetadataOffset: quotaRt.ctxOffset }, token, signal);
     if (!resp.ok) return;
     const json = await resp.json();
