@@ -87,16 +87,77 @@
   const effAvatar = (st, theme, kind) => effMedia(st[`${kind}Avatar`], theme[`${kind}Avatar`]);
   const effLogo = (st, theme) => effMedia(st.customLogo, theme.logoSvg);
 
+  const toCssBgImg = (val) => (!val ? 'none' : (val.startsWith('var(') ? val : `url("${val}")`));
+
+  const SVG_VAR_KEYS = ['b-corner', 'b-corner-br', 'b-pin', 'b-div', 'in-corner', 'in-corner-br', 'in-pin', 'sticker', 'wm', 'ai-div'];
+  function bindSvgVar(varName, rawUrl, cssPx) {
+    const root = document.documentElement;
+    const cssVar = `--agy-svg-${varName}`;
+    if (!root || !rawUrl) {
+      root?.style.removeProperty(cssVar);
+      if (root) delete root.dataset[`agySvgKey_${varName}`];
+      return '';
+    }
+    if (!rawUrl.startsWith('data:image/svg+xml,')) {
+      root.style.setProperty(cssVar, `url("${rawUrl}")`);
+      return `var(${cssVar})`;
+    }
+    const dpr = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
+    const px = Math.min(256, Math.max(32, Math.round(cssPx * dpr)));
+    const key = `${px}|${rawUrl.length}|${rawUrl.slice(0, 48)}|${rawUrl.slice(-32)}`;
+    const cache = (window.__AGY_SVG_RASTER_CACHE__ ||= {});
+    root.dataset[`agySvgKey_${varName}`] = key;
+    if (cache[key]) {
+      root.style.setProperty(cssVar, `url("${cache[key]}")`);
+      return `var(${cssVar})`;
+    }
+    root.style.setProperty(cssVar, `url("${rawUrl}")`);
+    const pending = (window.__AGY_SVG_RASTER_PENDING__ ||= {});
+    if (!pending[key]) {
+      pending[key] = true;
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = px;
+          canvas.height = px;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.drawImage(img, 0, 0, px, px);
+          const applyBlob = (blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            cache[key] = url;
+            for (const k of SVG_VAR_KEYS) {
+              if (document.documentElement?.dataset[`agySvgKey_${k}`] === key) {
+                document.documentElement.style.setProperty(`--agy-svg-${k}`, `url("${url}")`);
+              }
+            }
+          };
+          canvas.toBlob((blob) => {
+            if (blob) applyBlob(blob);
+            else canvas.toBlob(applyBlob, 'image/png');
+          }, 'image/webp', 0.94);
+        } catch {}
+        finally { delete pending[key]; }
+      };
+      img.onerror = () => { delete pending[key]; };
+      img.src = rawUrl;
+    }
+    return `var(${cssVar})`;
+  }
+
   function layeredBgProps({ cornerTl, cornerBr, pin, divider, watermark, cornerSize, pinSize, divSize, wmSize, wmPos, innerLayer, frameLayer }) {
     const imgs = [], pos = [], sizes = [], reps = [], origins = [], clips = [];
     const push = (img, p, s, o = 'padding-box') => {
       imgs.push(img); pos.push(p); sizes.push(s); reps.push('no-repeat'); origins.push(o); clips.push(o);
     };
-    if (pin) push(`url("${pin}")`, `center top -${Math.round(pinSize / 2)}px`, `${pinSize}px ${pinSize}px`, 'border-box');
-    if (divider) push(`url("${divider}")`, `center bottom -${Math.round(divSize / 2)}px`, `${divSize}px ${divSize}px`, 'border-box');
-    if (cornerTl) push(`url("${cornerTl}")`, 'left 4px top 4px', `${cornerSize}px ${cornerSize}px`);
-    if (cornerBr) push(`url("${cornerBr}")`, 'right 4px bottom 4px', `${cornerSize}px ${cornerSize}px`);
-    if (watermark) push(`url("${watermark}")`, wmPos, `${wmSize}px ${wmSize}px`);
+    if (pin) push(toCssBgImg(pin), `center top -${Math.round(pinSize / 2)}px`, `${pinSize}px ${pinSize}px`, 'border-box');
+    if (divider) push(toCssBgImg(divider), `center bottom -${Math.round(divSize / 2)}px`, `${divSize}px ${divSize}px`, 'border-box');
+    if (cornerTl) push(toCssBgImg(cornerTl), 'left 4px top 4px', `${cornerSize}px ${cornerSize}px`);
+    if (cornerBr) push(toCssBgImg(cornerBr), 'right 4px bottom 4px', `${cornerSize}px ${cornerSize}px`);
+    if (watermark) push(toCssBgImg(watermark), wmPos, `${wmSize}px ${wmSize}px`);
     push(innerLayer, '0 0', '100% 100%', 'padding-box');
     if (frameLayer) push(frameLayer, '0 0', '100% 100%', 'border-box');
     return `
@@ -110,7 +171,7 @@
   }
 
   const pseudoOrnCss = (sel, boxCss, imgUrl, z) => imgUrl
-    ? `${sel} { content: ""; position: absolute; ${boxCss}; background-image: url("${imgUrl}"); background-size: contain; background-position: center; background-repeat: no-repeat; pointer-events: none; z-index: ${z}; }`
+    ? `${sel} { content: ""; position: absolute; ${boxCss}; background-image: ${toCssBgImg(imgUrl)}; background-size: contain; background-position: center; background-repeat: no-repeat; pointer-events: none; z-index: ${z}; }`
     : `${sel} { display: none !important; }`;
   const edgePseudoCss = (sel, edge, px, sz, imgUrl, z) =>
     pseudoOrnCss(sel, `${edge}: ${px}px; left: 50%; transform: translateX(-50%); width: ${sz}px; height: ${sz}px`, imgUrl, z);
@@ -347,19 +408,19 @@
 
     const defaultCornerSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cpath d='M8 96 L8 24 Q8 8 24 8 L96 8' stroke='%23fbbf24' stroke-width='4' fill='none' opacity='0.75'/%3E%3Ccircle cx='24' cy='24' r='6' fill='%23fbbf24' opacity='0.85'/%3E%3C/svg%3E";
     const cornerFiligreeRaw = bubbleTheme.cornerSvg || defaultCornerSvg;
-    const cornerFiligreeUrl = resolveAssetUrl(cornerFiligreeRaw);
-    const bubbleCornerBrUrl = flipSvg180(cornerFiligreeRaw);
-    const bubblePinUrl = resolveAssetUrl(bubbleTheme.pinSvg || mainTheme.pinSvg);
-    const bubbleDividerUrl = resolveAssetUrl(bubbleTheme.dividerSvg || mainTheme.dividerSvg);
+    const cornerFiligreeUrl = bindSvgVar('b-corner', resolveAssetUrl(cornerFiligreeRaw), 32);
+    const bubbleCornerBrUrl = bindSvgVar('b-corner-br', flipSvg180(cornerFiligreeRaw), 32);
+    const bubblePinUrl = bindSvgVar('b-pin', resolveAssetUrl(bubbleTheme.pinSvg || mainTheme.pinSvg), 24);
+    const bubbleDividerUrl = bindSvgVar('b-div', resolveAssetUrl(bubbleTheme.dividerSvg || mainTheme.dividerSvg), 96);
     const inputCornerRaw = mainTheme.cornerSvg || defaultCornerSvg;
-    const inputCornerUrl = resolveAssetUrl(inputCornerRaw);
-    const inputCornerBrUrl = flipSvg180(inputCornerRaw);
-    const inputPinUrl = resolveAssetUrl(mainTheme.pinSvg);
-    const stickerUrl = resolveAssetUrl(mainTheme.sticker);
-    const stickerTop = numOr(mainTheme.stickerTop, -18);
-    const stickerRight = numOr(mainTheme.stickerRight, -12);
+    const inputCornerUrl = bindSvgVar('in-corner', resolveAssetUrl(inputCornerRaw), 32);
+    const inputCornerBrUrl = bindSvgVar('in-corner-br', flipSvg180(inputCornerRaw), 32);
+    const inputPinUrl = bindSvgVar('in-pin', resolveAssetUrl(mainTheme.pinSvg), 24);
     const stickerW = Math.max(36, Number(mainTheme.stickerW) || 44);
     const stickerH = Math.max(36, Number(mainTheme.stickerH) || 44);
+    const stickerUrl = bindSvgVar('sticker', resolveAssetUrl(mainTheme.sticker), Math.max(stickerW, stickerH));
+    const stickerTop = numOr(mainTheme.stickerTop, -18);
+    const stickerRight = numOr(mainTheme.stickerRight, -12);
 
     const isLight = Boolean(mainTheme.isLight);
     const softLine = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)';
@@ -468,8 +529,8 @@
 
     const aiInnerLayer = toBgLayer(mainTheme.bg || mainTheme.aiCardBg, 'rgba(10, 15, 28, 0.86)');
     const aiFrameLayer = toBgLayer(mainTheme.frameBg || mainTheme.borderColor, isLight ? 'rgba(15, 23, 42, 0.22)' : 'rgba(180, 220, 255, 0.36)');
-    const aiWatermarkUrl = resolveAssetUrl(mainTheme.watermarkSvg);
-    const aiDividerUrl = resolveAssetUrl(mainTheme.dividerSvg);
+    const aiWatermarkUrl = bindSvgVar('wm', resolveAssetUrl(mainTheme.watermarkSvg), 96);
+    const aiDividerUrl = bindSvgVar('ai-div', resolveAssetUrl(mainTheme.dividerSvg), 96);
 
     const aiCardShadow = isLight
       ? `0 4px 16px rgba(15, 23, 42, 0.12), 0 0 10px ${mainTheme.glow}`
@@ -518,6 +579,7 @@
         overflow-x: auto !important; overflow-y: hidden !important; padding-inline: 0 !important; padding-bottom: 2px !important;
         box-sizing: border-box !important; scrollbar-width: auto !important; scrollbar-color: auto !important;
       }
+      ${arSel} pre, ${arTbl} { contain: layout style; }
       ${arSel} .md-table-frame { width: fit-content !important; min-width: 100% !important; max-width: none !important; margin: 0 !important; transform: none !important; box-sizing: border-box !important; }
       ${arTbl}::-webkit-scrollbar { height: 8px !important; display: block !important; }
       ${arTbl}::-webkit-scrollbar-track { background: ${isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.06)'} !important; border-radius: 9999px !important; }
@@ -726,7 +788,7 @@
       }
       .agy-user-bubble-frame::after {
         content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
-        background-image: url("${cornerFiligreeUrl}"); background-size: contain; background-repeat: no-repeat; pointer-events: none; opacity: 0.92;
+        background-image: ${toCssBgImg(cornerFiligreeUrl)}; background-size: contain; background-repeat: no-repeat; pointer-events: none; opacity: 0.92;
       }
       ${edgePseudoCss('.agy-user-bubble-frame::before', 'top', -11, 22, bubblePinUrl, 26)}
       .agy-user-bubble {
@@ -765,7 +827,7 @@
       }
 
       .agy-shell [data-testid="agent-input-box"] .hidden-if-empty > div,
-      .agy-shell [data-testid="agent-input-box"] > div:not(.surface-composer):not(.hidden-if-empty):has(button),
+      .agy-shell [data-testid="agent-input-box"] > div:not(.surface-composer):not(.hidden-if-empty)[data-agy-has-btn="1"],
       .agy-shell [data-testid="agent-input-box"] .bg-card:not(.surface-composer *),
       .agy-shell .agy-card:not([data-testid="agent-response"] *):not(.settings-modal-container *) {
         background: ${inputCardBg} !important; border: 1px solid ${mainTheme.borderColor} !important; border-radius: 14px !important;
@@ -1007,6 +1069,14 @@
     clearTitleBarTimers();
     cleanupQuotaTracker(true);
     if (window.__AGY_TICK_TIMER__) { clearTimeout(window.__AGY_TICK_TIMER__); window.__AGY_TICK_TIMER__ = 0; }
+    if (window.__AGY_QUOTA_IDLE__) {
+      try { (window.cancelIdleCallback || clearTimeout)(window.__AGY_QUOTA_IDLE__); } catch {}
+      window.__AGY_QUOTA_IDLE__ = 0;
+    }
+    for (const k of SVG_VAR_KEYS) {
+      document.documentElement?.style.removeProperty(`--agy-svg-${k}`);
+      if (document.documentElement) delete document.documentElement.dataset[`agySvgKey_${k}`];
+    }
     try { window.__AGY_SCROLL_AC__?.abort(); } catch {}
     document.getElementById('antigravity-custom-theme-active')?.remove();
     removeByIds(STALE_IDS);
@@ -1559,32 +1629,53 @@
   const METRICS_NODE_SEL = '[data-browser-hole], [data-side-panel-body], [data-testid="sidebar-split"]';
 
   function syncPageFlags() {
+    const pathname = window.location?.pathname || '';
+    const isChatRoute = pathname.startsWith('/c/');
     const mainBody = document.querySelector('.agy-shell [data-main-content-body="true"]');
     if (mainBody) {
-      const isFeat = Boolean(mainBody.querySelector(FEAT_PAGE_SEL));
-      if (isFeat) {
-        if (mainBody.dataset.agyFeatPage !== '1') mainBody.dataset.agyFeatPage = '1';
-      } else if (mainBody.dataset.agyFeatPage) {
-        delete mainBody.dataset.agyFeatPage;
+      if (isChatRoute) {
+        if (mainBody.dataset.agyFeatPage) delete mainBody.dataset.agyFeatPage;
+      } else {
+        const isFeat = Boolean(mainBody.querySelector(FEAT_PAGE_SEL));
+        if (isFeat) {
+          if (mainBody.dataset.agyFeatPage !== '1') mainBody.dataset.agyFeatPage = '1';
+        } else if (mainBody.dataset.agyFeatPage) {
+          delete mainBody.dataset.agyFeatPage;
+        }
       }
     }
+    const bodyHasHole = document.body.getAttribute('data-has-browser-hole') === 'true';
     const sideBody = document.querySelector('.agy-shell [data-side-panel-body="true"]');
     if (sideBody) {
-      const hasHole = document.body.getAttribute('data-has-browser-hole') === 'true' &&
-        Boolean(sideBody.querySelector('[data-browser-hole]:not([data-browser-hole="false"])'));
+      const hasHole = bodyHasHole && Boolean(sideBody.querySelector('[data-browser-hole]:not([data-browser-hole="false"])'));
       if (hasHole) {
         if (sideBody.dataset.agyHasHole !== '1') sideBody.dataset.agyHasHole = '1';
       } else if (sideBody.dataset.agyHasHole) {
         delete sideBody.dataset.agyHasHole;
       }
     }
-    document.querySelectorAll('.agy-shell [data-testid="agent-response"] table:not([data-agy-tbl-checked])').forEach((tbl) => {
-      tbl.dataset.agyTblChecked = '1';
-      const parent = tbl.parentElement;
-      if (parent && !parent.classList.contains('md-table-scroll') && !parent.classList.contains('md-table-frame')) {
-        parent.dataset.agyTblWrap = '1';
+    const inputBox = document.querySelector('.agy-shell [data-testid="agent-input-box"]');
+    if (inputBox) {
+      for (let i = 0; i < inputBox.children.length; i += 1) {
+        const ch = inputBox.children[i];
+        if (ch.tagName !== 'DIV' || ch.classList.contains('surface-composer') || ch.classList.contains('hidden-if-empty')) continue;
+        const hasBtn = Boolean(ch.querySelector('button'));
+        if (hasBtn) {
+          if (ch.dataset.agyHasBtn !== '1') ch.dataset.agyHasBtn = '1';
+        } else if (ch.dataset.agyHasBtn) {
+          delete ch.dataset.agyHasBtn;
+        }
       }
-    });
+    }
+    if (document.getElementsByTagName('table').length > 0) {
+      document.querySelectorAll('.agy-shell [data-testid="agent-response"] table:not([data-agy-tbl-checked])').forEach((tbl) => {
+        tbl.dataset.agyTblChecked = '1';
+        const parent = tbl.parentElement;
+        if (parent && !parent.classList.contains('md-table-scroll') && !parent.classList.contains('md-table-frame')) {
+          parent.dataset.agyTblWrap = '1';
+        }
+      });
+    }
   }
 
   function classifyMutations(mutations) {
@@ -2176,7 +2267,22 @@
     if (mountedAny || cidChanged) {
       syncQuotaWidgets();
       if (!quotaRt.data || cidChanged) {
-        refreshGeminiQuota(mountedAny && !quotaRt.data);
+        const force = mountedAny && !quotaRt.data;
+        if (window.__AGY_QUOTA_IDLE__) {
+          try { (window.cancelIdleCallback || clearTimeout)(window.__AGY_QUOTA_IDLE__); } catch {}
+          window.__AGY_QUOTA_IDLE__ = 0;
+        }
+        const runFetch = () => {
+          window.__AGY_QUOTA_IDLE__ = 0;
+          if (!quotaRt.disabled) refreshGeminiQuota(force);
+        };
+        if (cidChanged && typeof window.requestIdleCallback === 'function') {
+          window.__AGY_QUOTA_IDLE__ = window.requestIdleCallback(runFetch, { timeout: 260 });
+        } else if (cidChanged) {
+          window.__AGY_QUOTA_IDLE__ = setTimeout(runFetch, 180);
+        } else {
+          runFetch();
+        }
       }
     }
   }

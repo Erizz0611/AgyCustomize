@@ -8,10 +8,11 @@ Turn any wallpaper, aesthetic mood, or color palette into a live, 60fps custom t
 
 ## Performance Optimizations in This Fork
 
-- Removed heavy CSS `:has(...)` selectors on `[data-main-content-body="true"]`, `[data-side-panel-body="true"]`, and universal `:has(> table)` inside `[data-testid="agent-response"]`, replacing them with lightweight attribute flags (`data-agy-feat-page`, `data-agy-has-hole`, `data-agy-tbl-wrap`).
-- Scoped text-color rules away from syntax-highlighted `<pre><code><span>` tokens so large code blocks don't trigger expensive `:not(...)` checks on every token.
-- Optimized `MutationObserver` (`classifyMutations` + throttled `scheduleTick`) to avoid recursive `querySelector` traversals during large chat mounts.
-- Scoped `will-change: scroll-position` to the sidebar scroller instead of every `.overflow-y-auto` container.
+- **HiDPI SVG Pre-Rasterization (Zero Visual Loss):** Pre-rasterizes the 6 complex `512x512` SVG ornaments once per theme onto offscreen HiDPI canvases (`devicePixelRatio`-scaled WebP/PNG `blob:` URLs via `:root` CSS variables) so scrolling and streaming cards blit cached GPU textures instead of re-rasterizing vector SVGs on CPU.
+- **Zero `:has(...)` in Hot Chat Paths:** Replaced heavy CSS `:has(...)` selectors on `[data-main-content-body="true"]`, `[data-side-panel-body="true"]`, `[data-testid="agent-input-box"]`, and universal `:has(> table)` inside `[data-testid="agent-response"]` with lightweight attribute flags (`data-agy-feat-page`, `data-agy-has-hole`, `data-agy-has-btn`, `data-agy-tbl-wrap`).
+- **Fast Syntax-Highlight & Containment:** Scoped prose text-color rules away from `<pre><code><span>` tokens and added `contain: layout style` to code blocks and tables (without clipping overflowing ornaments).
+- **Zero-Scan Chat DOM Observer & Idle Telemetry:** Skipped non-chat page queries on `/c/*` routes, guarded table scans with O(1) `getElementsByTagName('table').length`, throttled `MutationObserver` ticks (~90ms), and deferred chat-switch `generatorMetadata` parsing via `requestIdleCallback`.
+- **Scoped `will-change: scroll-position`:** Applied only to the sidebar scroller instead of every `.overflow-y-auto` container.
 
 ## Features
 
