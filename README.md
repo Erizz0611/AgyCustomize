@@ -3,6 +3,15 @@
 Turn any wallpaper, aesthetic mood, or color palette into a live, 60fps custom theme across **Antigravity Manager & IDE** — powered by a lightweight native **closed-core** binary (`agy-customize`) and an open **MIT-licensed** theme & UI engine (`themes/`, `engine/`, `SKILL.md`), with **zero Rust, Node.js, or Python dependencies required to run**.
 
 > Created & maintained by **Hoseki** ([`H0S3K1/agy-customize`](https://github.com/H0S3K1/agy-customize)).
+>
+> **Community Fork ([`Erizz0611/AgyCustomize`](https://github.com/Erizz0611/AgyCustomize)):** Non-commercial fork with `engine/core.js` performance optimizations (fixes freezes/lag when opening long or code-heavy chats while keeping visuals identical). Prebuilt binaries in `bin/` and `LICENSE` remain completely unmodified.
+
+## Performance Optimizations in This Fork
+
+- Removed heavy CSS `:has(...)` selectors on `[data-main-content-body="true"]`, `[data-side-panel-body="true"]`, and universal `:has(> table)` inside `[data-testid="agent-response"]`, replacing them with lightweight attribute flags (`data-agy-feat-page`, `data-agy-has-hole`, `data-agy-tbl-wrap`).
+- Scoped text-color rules away from syntax-highlighted `<pre><code><span>` tokens so large code blocks don't trigger expensive `:not(...)` checks on every token.
+- Optimized `MutationObserver` (`classifyMutations` + throttled `scheduleTick`) to avoid recursive `querySelector` traversals during large chat mounts.
+- Scoped `will-change: scroll-position` to the sidebar scroller instead of every `.overflow-y-auto` container.
 
 ## Features
 
@@ -29,15 +38,16 @@ Turn any wallpaper, aesthetic mood, or color palette into a live, 60fps custom t
 
 ## Prerequisites
 
-- **Antigravity** running with CDP debugging port active (`DevToolsActivePort`)
+- **Antigravity** running with CDP debugging port active (`DevToolsActivePort`).
+  - **Windows tip:** Right-click your Antigravity shortcut (Desktop / Start Menu / Taskbar) → **Properties** → append `--remote-debugging-port=9222` to **Target**, then restart Antigravity.
 
 ## Quick Start
 
 ### macOS / Linux (Bash)
 
 ```bash
-git clone https://github.com/H0S3K1/agy-customize.git
-cd agy-customize
+git clone https://github.com/Erizz0611/AgyCustomize.git
+cd AgyCustomize
 bash scripts/install-unix.sh build
 bash scripts/install-unix.sh
 ```
@@ -53,8 +63,8 @@ bash scripts/install-unix.sh
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/H0S3K1/agy-customize.git
-cd agy-customize
+git clone https://github.com/Erizz0611/AgyCustomize.git
+cd AgyCustomize
 powershell -ExecutionPolicy Bypass -File scripts\install-win.ps1 -Action build
 powershell -ExecutionPolicy Bypass -File scripts\install-win.ps1
 ```
