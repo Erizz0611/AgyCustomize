@@ -1039,8 +1039,15 @@
       #agy-quota-tooltip .agy-qt-dot { width: 7px; height: 7px; border-radius: 9999px; flex-shrink: 0; }
       #agy-quota-tooltip .agy-qt-pct { font-weight: 600; font-variant-numeric: tabular-nums; }
       #agy-quota-tooltip .agy-qt-sub { font-size: 10.5px; color: ${uiMutedInk}; opacity: 0.85; padding-left: 13px; }
-      #agy-quota-tooltip .agy-qt-cost { margin-top: 5px; padding: 5px 0 1px 0; border-top: 1px solid ${softLine}; display: flex; flex-direction: column; gap: 1px; }
-      #agy-quota-tooltip .agy-qt-cost-sub { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 13px; font-size: 10.5px; color: ${uiMutedInk}; opacity: 0.78; font-variant-numeric: tabular-nums; }
+      #agy-quota-tooltip .agy-qt-cost { margin-top: 6px; padding: 6px 0 2px 0; border-top: 1px solid ${softLine}; display: flex; flex-direction: column; gap: 3px; }
+      #agy-quota-tooltip .agy-qt-tok-bar { display: flex; align-items: stretch; gap: 2px; height: 7px; border-radius: 9999px; overflow: hidden; margin: 3px 0 4px 0; background: ${softLine}; }
+      #agy-quota-tooltip .agy-qt-tok-seg { height: 100%; border-radius: 9999px; min-width: 3px; }
+      #agy-quota-tooltip .agy-qt-tok-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 10.5px; }
+      #agy-quota-tooltip .agy-qt-tok-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+      #agy-quota-tooltip .agy-qt-tok-sq { width: 8px; height: 8px; border-radius: 2.5px; flex-shrink: 0; }
+      #agy-quota-tooltip .agy-qt-tok-lbl { color: ${uiMutedInk}; opacity: 0.85; }
+      #agy-quota-tooltip .agy-qt-tok-val { font-weight: 600; color: ${uiInk}; font-variant-numeric: tabular-nums; }
+      #agy-quota-tooltip .agy-qt-cost-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 3px; font-size: 10.5px; color: ${uiMutedInk}; opacity: 0.85; font-variant-numeric: tabular-nums; }
       #agy-quota-tooltip .agy-qt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 5px; padding-top: 5px; font-size: 10.5px; color: ${uiMutedInk}; opacity: 0.78; border-top: 1px solid ${softLine}; }
       #agy-quota-tooltip .agy-qt-speed { font-variant-numeric: tabular-nums; white-space: nowrap; }
     `;
@@ -1984,22 +1991,48 @@
       tip.appendChild(colL);
     }
 
-    if (quotaRt.cost && quotaRt.cost.totalIn + quotaRt.cost.totalCache + quotaRt.cost.totalOut > 0) {
+    if (quotaRt.cost && quotaRt.cost.totalIn + quotaRt.cost.totalCache + (quotaRt.cost.totalCacheWrite || 0) + quotaRt.cost.totalOut > 0) {
       const c = quotaRt.cost;
+      const cw = c.totalCacheWrite || 0;
+      const totalTok = c.totalIn + c.totalOut + cw + c.totalCache;
       const costBox = mkEl('div', 'agy-qt-cost');
-      const costTop = mkEl('div', 'agy-qt-top');
-      const lbl = mkEl('span', 'agy-qt-name');
-      const dot = mkEl('span', 'agy-qt-dot');
-      dot.style.background = '#fbbf24';
-      lbl.append(dot, mkEl('span', '', c.lastModel ? `Est. Cost (${c.lastModel})` : 'Est. Cost'));
-      const val = mkEl('span', 'agy-qt-pct', `Req: ${formatUsd(c.lastUsd)} \u00b7 Ses: ${formatUsd(c.sessionUsd)}`);
-      costTop.append(lbl, val);
-      const sub = mkEl('div', 'agy-qt-cost-sub');
-      sub.append(
-        mkEl('span', '', `Req: ${formatCompactTokens(c.lastCache)} cache \u00b7 ${formatCompactTokens(c.lastIn)}/${formatCompactTokens(c.lastOut)}`),
-        mkEl('span', '', `Ses: ${formatCompactTokens(c.totalCache)} cache \u00b7 ${formatCompactTokens(c.totalIn)}/${formatCompactTokens(c.totalOut)}`),
+
+      const tokTop = mkEl('div', 'agy-qt-top');
+      tokTop.append(
+        mkEl('span', 'agy-qt-name', 'Tokens'),
+        mkEl('span', 'agy-qt-pct', formatCompactTokens(totalTok)),
       );
-      costBox.append(costTop, sub);
+
+      const segs = [
+        { label: 'Input', val: c.totalIn, color: '#3b82f6' },
+        { label: 'Output', val: c.totalOut, color: '#f97316' },
+        ...(cw > 0 ? [{ label: 'Cache write', val: cw, color: '#14b8a6' }] : []),
+        { label: 'Cache read', val: c.totalCache, color: '#eab308' },
+      ];
+
+      const bar = mkEl('div', 'agy-qt-tok-bar');
+      const legend = mkEl('div', 'agy-qt-tok-legend');
+      segs.forEach((s) => {
+        if (s.val > 0 && totalTok > 0) {
+          const segEl = mkEl('span', 'agy-qt-tok-seg');
+          segEl.style.background = s.color;
+          segEl.style.flex = `${s.val} 0 auto`;
+          bar.appendChild(segEl);
+        }
+        const item = mkEl('span', 'agy-qt-tok-item');
+        const sq = mkEl('span', 'agy-qt-tok-sq');
+        sq.style.background = s.color;
+        item.append(sq, mkEl('span', 'agy-qt-tok-lbl', s.label), mkEl('span', 'agy-qt-tok-val', formatCompactTokens(s.val)));
+        legend.appendChild(item);
+      });
+
+      const costLine = mkEl('div', 'agy-qt-cost-line');
+      costLine.append(
+        mkEl('span', '', c.lastModel ? `Est. Cost (${c.lastModel})` : 'Est. Cost'),
+        mkEl('span', '', `Last: ${formatUsd(c.lastUsd)} \u00b7 Session: ${formatUsd(c.sessionUsd)}`),
+      );
+
+      costBox.append(tokTop, bar, legend, costLine);
       tip.appendChild(costBox);
     }
 
@@ -2161,13 +2194,14 @@
     if (!u) return null;
     const inTok = Number(u.inputTokens || 0);
     const cacheTok = Number(u.cacheReadTokens || 0);
+    const cacheWriteTok = Number(u.cacheCreationInputTokens || u.cacheWriteTokens || 0);
     const outTok = Number(u.outputTokens || 0);
-    if (inTok + cacheTok + outTok <= 0) return null;
+    if (inTok + cacheTok + cacheWriteTok + outTok <= 0) return null;
     const rawName = String(cm?.modelDisplayName || cm?.responseModel || '').toLowerCase();
     const match = Object.entries(GEMINI_PRICES).find(([k]) => rawName.includes(k));
     const [label, pIn, pCache, pOut] = match ? match[1] : ['', 0, 0, 0];
     const usd = (inTok * pIn + cacheTok * pCache + outTok * pOut) / 1000000;
-    return { label, usd, inTok, cacheTok, outTok };
+    return { label, usd, inTok, cacheTok, cacheWriteTok, outTok };
   }
 
   function resetContextRuntime(cascadeId) {
@@ -2196,7 +2230,7 @@
     const list = Array.isArray(json?.generatorMetadata) ? json.generatorMetadata : [];
     if (list.length > 0) {
       quotaRt.ctxOffset += list.length;
-      const costAcc = quotaRt.cost || { lastUsd: 0, sessionUsd: 0, lastModel: '', lastIn: 0, lastCache: 0, lastOut: 0, totalIn: 0, totalCache: 0, totalOut: 0 };
+      const costAcc = quotaRt.cost || { lastUsd: 0, sessionUsd: 0, lastModel: '', lastIn: 0, lastCache: 0, lastCacheWrite: 0, lastOut: 0, totalIn: 0, totalCache: 0, totalCacheWrite: 0, totalOut: 0 };
       let hasCost = false;
       for (const item of list) {
         const tc = calcTurnUsageCost(item?.chatModel);
@@ -2206,10 +2240,12 @@
         if (tc.label) costAcc.lastModel = tc.label;
         costAcc.lastIn = tc.inTok;
         costAcc.lastCache = tc.cacheTok;
+        costAcc.lastCacheWrite = tc.cacheWriteTok || 0;
         costAcc.lastOut = tc.outTok;
         costAcc.sessionUsd += tc.usd;
         costAcc.totalIn += tc.inTok;
         costAcc.totalCache += tc.cacheTok;
+        costAcc.totalCacheWrite = (costAcc.totalCacheWrite || 0) + (tc.cacheWriteTok || 0);
         costAcc.totalOut += tc.outTok;
       }
       if (hasCost) quotaRt.cost = costAcc;

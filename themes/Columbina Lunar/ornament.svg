@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="oFeather" x1="120" y1="64" x2="392" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="45%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="oWing" x1="48" y1="220" x2="464" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="50%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="oCrescent" x1="150" y1="110" x2="360" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="55%" stop-color="#f3d9a4"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <radialGradient id="oCore" cx="256" cy="256" r="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#703e88"/>
+    </radialGradient>
+  </defs>
+  <!-- Balanced seraphic anchor wings across y=240..288 -->
+  <path d="M244 256 C188 214 114 204 46 238 C88 274 148 292 224 278 Z" fill="url(#oWing)" stroke="#ffffff" stroke-width="10.4" stroke-linejoin="round"/>
+  <path d="M268 256 C324 214 398 204 466 238 C424 274 364 292 288 278 Z" fill="url(#oWing)" stroke="#ffffff" stroke-width="10.4" stroke-linejoin="round"/>
+  <path d="M224 276 C170 288 118 318 76 354 C132 350 188 332 240 296 Z" fill="#c4b5fd" stroke="#f5f3ff" stroke-width="8.8" stroke-linejoin="round" opacity="0.92"/>
+  <path d="M288 276 C342 288 394 318 436 354 C380 350 324 332 272 296 Z" fill="#c4b5fd" stroke="#f5f3ff" stroke-width="8.8" stroke-linejoin="round" opacity="0.92"/>
+  <!-- Pale lunar gold crescent halo -->
+  <path d="M326 112 A156 156 0 1 0 326 400 A122 122 0 1 1 326 112 Z" fill="url(#oCrescent)" stroke="#ffffff" stroke-width="9.6" stroke-linejoin="round"/>
+  <!-- Glowing celestial cyan seraph feather -->
+  <path d="M352 62 C292 84 226 144 196 226 C178 276 184 328 202 368 C258 344 318 286 346 208 C364 156 364 102 352 62 Z" fill="url(#oFeather)" stroke="#ffffff" stroke-width="11.2" stroke-linejoin="round"/>
+  <path d="M168 434 C216 346 278 228 346 78" stroke="#ffffff" stroke-width="9.6" stroke-linecap="round"/>
+  <!-- Diamond-lattice veil jewel at center -->
+  <path d="M256 184 L318 256 L256 328 L194 256 Z" fill="#181644" stroke="#f3d9a4" stroke-width="10.8" stroke-linejoin="round"/>
+  <path d="M256 208 L296 256 L256 304 L216 256 Z" fill="url(#oCore)" stroke="#ffffff" stroke-width="6.8" stroke-linejoin="round"/>
+  <!-- Starlight sparkles -->
+  <path d="M132 104 L144 134 L174 146 L144 158 L132 188 L120 158 L90 146 L120 134 Z" fill="#e0f2fe"/>
+  <circle cx="384" cy="376" r="14" fill="#f472b6" stroke="#ffffff" stroke-width="5.6"/>
+</svg>

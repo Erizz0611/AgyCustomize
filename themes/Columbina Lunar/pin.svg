@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="pGold" x1="56" y1="120" x2="456" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="50%" stop-color="#f3d9a4"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="pWing" x1="48" y1="256" x2="464" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <radialGradient id="pGem" cx="256" cy="256" r="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="48%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#4b5ba3"/>
+    </radialGradient>
+  </defs>
+  <!-- Swept symmetrical wing clasp (x: 48..464, y: 104..408) -->
+  <path d="M188 256 C142 204 94 188 52 214 C72 254 118 286 184 282 Z" fill="url(#pWing)" stroke="#ffffff" stroke-width="11.2" stroke-linejoin="round"/>
+  <path d="M324 256 C370 204 418 188 460 214 C440 254 394 286 328 282 Z" fill="url(#pWing)" stroke="#ffffff" stroke-width="11.2" stroke-linejoin="round"/>
+  <!-- Outer crescent cradle matching Columbina's bodice pendant -->
+  <path d="M148 212 A116 116 0 1 0 364 212 A88 88 0 1 1 148 212 Z" fill="url(#pGold)" stroke="#ffffff" stroke-width="10.4" stroke-linejoin="round"/>
+  <!-- Central lattice diamond medallion -->
+  <path d="M256 116 L362 256 L256 396 L150 256 Z" fill="#181644" stroke="url(#pGold)" stroke-width="13.6" stroke-linejoin="round"/>
+  <path d="M256 158 L324 256 L256 354 L188 256 Z" fill="url(#pGem)" stroke="#ffffff" stroke-width="8.4" stroke-linejoin="round"/>
+  <!-- Rose-magenta inner star -->
+  <path d="M256 206 L274 242 L310 256 L274 270 L256 306 L238 270 L202 256 L238 242 Z" fill="#f472b6" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round"/>
+</svg>

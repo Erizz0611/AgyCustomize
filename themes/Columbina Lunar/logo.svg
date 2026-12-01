@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="lHalo" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="38%" stop-color="#c4b5fd"/>
+      <stop offset="72%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <linearGradient id="lWing" x1="56" y1="180" x2="456" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#c4b5fd"/>
+    </linearGradient>
+    <linearGradient id="lCrescent" x1="150" y1="300" x2="362" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="55%" stop-color="#f3d9a4"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <radialGradient id="lCore" cx="256" cy="242" r="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#f472b6"/>
+      <stop offset="78%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </radialGradient>
+  </defs>
+  <!-- Triple lunar halo ring -->
+  <circle cx="256" cy="256" r="194" fill="#121338" fill-opacity="0.72" stroke="url(#lHalo)" stroke-width="14.4"/>
+  <circle cx="256" cy="256" r="152" stroke="#c4b5fd" stroke-width="7.2" opacity="0.65"/>
+  <!-- Outstretched symmetrical seraphic dove wings -->
+  <path d="M236 244 C178 172 104 156 54 196 C82 246 132 276 206 278 C154 294 108 322 86 358 C142 350 194 328 238 292 Z" fill="url(#lWing)" stroke="#ffffff" stroke-width="11.2" stroke-linejoin="round"/>
+  <path d="M276 244 C334 172 408 156 458 196 C430 246 380 276 306 278 C358 294 404 322 426 358 C370 350 318 328 274 292 Z" fill="url(#lWing)" stroke="#ffffff" stroke-width="11.2" stroke-linejoin="round"/>
+  <!-- Bottom golden lunar crescent -->
+  <path d="M174 362 A96 96 0 0 0 338 362 A74 74 0 0 1 174 362 Z" fill="url(#lCrescent)" stroke="#ffffff" stroke-width="8.8" stroke-linejoin="round"/>
+  <!-- Signature Columbina diamond-lattice veil crest -->
+  <path d="M256 106 L348 242 L256 378 L164 242 Z" fill="url(#lCore)" stroke="#ffffff" stroke-width="13.6" stroke-linejoin="round"/>
+  <path d="M256 154 L314 242 L256 330 L198 242 Z" stroke="#f3d9a4" stroke-width="8.4" stroke-linejoin="round"/>
+  <!-- Celestial cyan 4-point star at heart -->
+  <path d="M256 184 L274 226 L316 242 L274 258 L256 300 L238 258 L196 242 L238 226 Z" fill="#7dd3fc" stroke="#ffffff" stroke-width="6.8" stroke-linejoin="round"/>
+  <!-- Crown starlight pearl -->
+  <circle cx="256" cy="76" r="14" fill="#e0f2fe" stroke="#ffffff" stroke-width="5.6"/>
+</svg>

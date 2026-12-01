@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="cRim" x1="16" y1="16" x2="456" y2="456" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="32%" stop-color="#f472b6"/>
+      <stop offset="68%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <linearGradient id="cGold" x1="40" y1="40" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="50%" stop-color="#f3d9a4"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <radialGradient id="cGem" cx="108" cy="108" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#703e88"/>
+    </radialGradient>
+  </defs>
+  <!-- Outer L-bracket rim hugging top-left -->
+  <path d="M28 448 L28 112 Q28 28 112 28 L448 28" stroke="url(#cRim)" stroke-width="14.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner lattice veil rib -->
+  <path d="M60 376 L60 132 Q60 60 132 60 L376 60" stroke="#e9d5ff" stroke-width="7.2" stroke-linecap="round" opacity="0.82"/>
+  <!-- Trailing feathered plume along top edge -->
+  <path d="M188 28 C242 28 286 58 342 54 C384 51 420 34 452 28" stroke="#7dd3fc" stroke-width="8.4" stroke-linecap="round" opacity="0.9"/>
+  <path d="M236 60 C274 78 318 82 362 66" stroke="#c4b5fd" stroke-width="6.8" stroke-linecap="round" opacity="0.78"/>
+  <!-- Trailing feathered plume along left edge -->
+  <path d="M28 188 C28 242 58 286 54 342 C51 384 34 420 28 452" stroke="#7dd3fc" stroke-width="8.4" stroke-linecap="round" opacity="0.9"/>
+  <path d="M60 236 C78 274 82 318 66 362" stroke="#c4b5fd" stroke-width="6.8" stroke-linecap="round" opacity="0.78"/>
+  <!-- Signature diamond-lattice rosette anchored at (108, 108) -->
+  <path d="M108 50 L166 108 L108 166 L50 108 Z" fill="#181644" stroke="url(#cGold)" stroke-width="11.2" stroke-linejoin="round"/>
+  <path d="M108 72 L144 108 L108 144 L72 108 Z" fill="url(#cGem)" stroke="#ffffff" stroke-width="6.4" stroke-linejoin="round"/>
+  <!-- Flanking miniature lattice diamonds -->
+  <path d="M196 42 L214 60 L196 78 L178 60 Z" fill="#7dd3fc" stroke="#f8fafc" stroke-width="5.6"/>
+  <path d="M42 196 L60 214 L78 196 L60 178 Z" fill="#7dd3fc" stroke="#f8fafc" stroke-width="5.6"/>
+  <!-- Starlight pearl terminals -->
+  <circle cx="108" cy="108" r="11" fill="#ffffff"/>
+  <circle cx="448" cy="28" r="11" fill="#7dd3fc" stroke="#ffffff" stroke-width="4.5"/>
+  <circle cx="28" cy="448" r="11" fill="#7dd3fc" stroke="#ffffff" stroke-width="4.5"/>
+</svg>
