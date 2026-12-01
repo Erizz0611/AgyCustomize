@@ -568,6 +568,9 @@
         min-width: 0 !important;
         max-width: 100% !important;
         overflow: visible !important;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 180px;
+        overflow-clip-margin: 72px;
       }
       ${ornamentPseudoCss(`${arSel}::after`, stickerTop, stickerRight, stickerW, stickerH, stickerUrl, 25)}
       ${arSel} :is(.md-table-bleed, .md-table-host) {
@@ -780,6 +783,9 @@
       .group\\/user-input-step {
         padding-top: ${bubblePinUrl ? '14px' : '6px'} !important;
         padding-bottom: ${bubbleDividerUrl ? '12px' : '0px'} !important;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 84px;
+        overflow-clip-margin: 72px;
       }
       .agy-user-bubble-frame {
         background: ${bubbleTheme.frameBg} !important; border-radius: 14px !important;
@@ -1680,14 +1686,17 @@
 
   function classifyMutations(mutations) {
     if (!Array.isArray(mutations)) return { hasEl: true, hasMetrics: true };
-    if (mutations.length > 24) return { hasEl: true, hasMetrics: true };
+    const needMetricsCheck = isUnifiedGlassActive() || document.body.getAttribute('data-has-browser-hole') === 'true';
+    if (mutations.length > 24) return { hasEl: true, hasMetrics: needMetricsCheck };
     let hasEl = false, hasMetrics = false, checked = 0;
     for (let i = 0; i < mutations.length; i += 1) {
       const m = mutations[i];
       if (m.type === 'attributes') { hasMetrics = true; break; }
-      const t = m.target;
-      if (t && t.nodeType === 1 && t.matches?.('.agy-shell, [data-side-panel-body], [data-testid="sidebar-split"]')) {
-        hasMetrics = true;
+      if (needMetricsCheck) {
+        const t = m.target;
+        if (t && t.nodeType === 1 && t.matches?.('.agy-shell, [data-side-panel-body], [data-testid="sidebar-split"]')) {
+          hasMetrics = true;
+        }
       }
       const lists = [m.addedNodes, m.removedNodes];
       for (let li = 0; li < 2; li += 1) {
@@ -1697,7 +1706,7 @@
           if (n.nodeType !== 1) continue;
           hasEl = true;
           checked += 1;
-          if (!hasMetrics && n.matches?.(METRICS_NODE_SEL)) hasMetrics = true;
+          if (needMetricsCheck && !hasMetrics && n.matches?.(METRICS_NODE_SEL)) hasMetrics = true;
           if (checked > 32) return { hasEl: true, hasMetrics };
         }
       }
