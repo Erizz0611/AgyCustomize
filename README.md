@@ -25,8 +25,12 @@ Turn any wallpaper, aesthetic mood, or color palette into a live, 60fps custom t
 
 ## Default & Included Presets
 
-1. **`Furina Halloween`** *(Default & Fallback)* — Moonlit Witch & Jack-o'-Lantern cobalt-and-amber glass theme with bespoke 6-SVG ornaments (`corner.svg`, `ornament.svg`, `pin.svg`, `watermark.svg`, `divider.svg`, `logo.svg`) and high-res wallpaper.
-2. **`Midnight Obsidian`** — Pure CSS multi-layer gradient preset (zero external images, ultra-light).
+1. **`Columbina Lunar`** *(Default & Fallback)* — Moonlit Damselette 4K WebP theme in lunar indigo, rose-magenta, and celestial cyan feather glass with 6 bespoke `512x512` SVG ornaments (`corner.svg`, `ornament.svg`, `pin.svg`, `watermark.svg`, `divider.svg`, `logo.svg`).
+2. **`Furina Halloween`** — Moonlit Witch & Jack-o'-Lantern cobalt-and-amber glass theme with bespoke 6-SVG ornaments and high-res wallpaper.
+
+## Usage Dashboard (Settings → Usage)
+
+- Adds a native **Usage** tab inside Antigravity Settings with live **5-hour / Weekly quota progress bars**, a **5 Hours / 7 Days (1w)** toggle, **Claude-style stacked Tokens bar** (`Input`, `Output`, `Cache read`), **Estimated Cost**, and per-model breakdown tracked locally across chats.
 
 ## Supported Platforms (`bin/`)
 

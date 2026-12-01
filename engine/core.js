@@ -1,9 +1,9 @@
 (() => {
   const THEMES = /*__THEMES_PLACEHOLDER__*/{};
   const THEME_KEYS = Object.keys(THEMES);
-  const DEFAULT_THEME_KEY = THEME_KEYS[0] || 'Furina Halloween';
+  const DEFAULT_THEME_KEY = THEME_KEYS[0] || 'Columbina Lunar';
   const CHECK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-  const STALE_IDS = ['agy-wp-preload', 'agy-google-fonts', 'agy-google-fonts-preview', 'agy-custom-theme-sidebar-btn', 'agy-settings-custom-theme-item', 'agy-custom-theme-settings-btn', 'agy-custom-theme-modal-backdrop', 'agy-quota-tooltip'];
+  const STALE_IDS = ['agy-wp-preload', 'agy-google-fonts', 'agy-google-fonts-preview', 'agy-custom-theme-sidebar-btn', 'agy-settings-custom-theme-item', 'agy-custom-theme-settings-btn', 'agy-settings-usage-item', 'agy-settings-usage-btn', 'agy-usage-inline-pane', 'agy-custom-theme-modal-backdrop', 'agy-quota-tooltip'];
 
   const FONT_PRESETS = {
     default: { label: 'App Default', css: '' },
@@ -908,11 +908,30 @@
       .settings-modal-container .bg-background { background: transparent !important; }
       .settings-modal-container .bg-sidebar { background: ${mainTheme.modalHeaderBg || 'rgba(15, 23, 42, 0.78)'} !important; border-right: 1px solid ${sbEdge} !important; }
       .settings-modal-container .border-sidebar-border { border-color: ${sbEdge} !important; }
-      .settings-modal-container:not([data-agy-custom-tab="1"]) .bg-sidebar-secondary,
-      .settings-modal-container #agy-settings-custom-theme-btn[data-agy-active="1"] { background: ${mainTheme.cardSelectedBg || 'rgba(38, 32, 68, 0.76)'} !important; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor} !important; }
-      .settings-modal-container[data-agy-custom-tab="1"] .bg-sidebar-secondary { background: transparent !important; box-shadow: none !important; }
+      .settings-modal-container:not([data-agy-custom-tab="1"]):not([data-agy-usage-tab="1"]) .bg-sidebar-secondary,
+      .settings-modal-container #agy-settings-custom-theme-btn[data-agy-active="1"],
+      .settings-modal-container #agy-settings-usage-btn[data-agy-active="1"] { background: ${mainTheme.cardSelectedBg || 'rgba(38, 32, 68, 0.76)'} !important; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor} !important; }
+      .settings-modal-container[data-agy-custom-tab="1"] .bg-sidebar-secondary,
+      .settings-modal-container[data-agy-usage-tab="1"] .bg-sidebar-secondary { background: transparent !important; box-shadow: none !important; }
       .settings-modal-container[data-agy-custom-tab="1"] div.grow.w-full > :not(#agy-custom-theme-inline-pane) { display: none !important; }
       .settings-modal-container[data-agy-custom-tab="1"] #agy-custom-theme-inline-pane { display: block !important; }
+      .settings-modal-container[data-agy-usage-tab="1"] div.grow.w-full > :not(#agy-usage-inline-pane) { display: none !important; }
+      .settings-modal-container[data-agy-usage-tab="1"] #agy-usage-inline-pane { display: block !important; }
+      #agy-usage-inline-pane .agy-us-card { background: ${mainTheme.cardBg || 'rgba(15, 23, 42, 0.72)'}; border: 1px solid ${cardBorder}; border-radius: 14px; padding: 14px 16px; }
+      #agy-usage-inline-pane .agy-us-seg-wrap { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: ${mainTheme.inputGlassBg || 'rgba(10, 15, 28, 0.65)'}; border: 1px solid ${cardBorder}; }
+      #agy-usage-inline-pane .agy-us-seg-btn { padding: 4px 12px; border-radius: 7px; font-size: 12px; font-weight: 500; border: none; cursor: pointer; background: transparent; color: ${uiMutedInk}; transition: background-color 0.14s ease, color 0.14s ease; }
+      #agy-usage-inline-pane .agy-us-seg-btn[data-active="1"] { background: ${mainTheme.cardSelectedBg || mainTheme.primary}; color: ${isLight ? uiInk : '#ffffff'}; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor}; }
+      #agy-usage-inline-pane .agy-us-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      #agy-usage-inline-pane .agy-us-stat-val { font-size: 22px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: ${isLight ? uiInk : '#ffffff'}; }
+      #agy-usage-inline-pane .agy-us-stat-lbl { font-size: 11.5px; color: ${uiMutedInk}; opacity: 0.78; margin-top: 3px; }
+      #agy-usage-inline-pane .agy-us-bar { display: flex; align-items: stretch; gap: 2.5px; height: 10px; border-radius: 9999px; overflow: hidden; background: ${softLine}; margin: 8px 0 10px 0; }
+      #agy-usage-inline-pane .agy-us-bar-seg { height: 100%; border-radius: 9999px; min-width: 4px; }
+      #agy-usage-inline-pane .agy-us-qtrack { height: 7px; border-radius: 9999px; overflow: hidden; background: ${softLine}; margin-top: 6px; }
+      #agy-usage-inline-pane .agy-us-qfill { height: 100%; border-radius: 9999px; transition: width 0.25s ease; }
+      #agy-usage-inline-pane .agy-us-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 12px; }
+      #agy-usage-inline-pane .agy-us-leg-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+      #agy-usage-inline-pane .agy-us-sq { width: 9px; height: 9px; border-radius: 2.5px; flex-shrink: 0; }
+      #agy-usage-inline-pane .agy-us-tbl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid ${softLine}; font-size: 12px; }
       .settings-modal-container .bg-sidebar button:hover:not([data-agy-active="1"]) { background: ${sidebarHoverBg} !important; }
       .settings-modal-container :is(.agy-card, .bg-card, .bg-popover) { background: ${mainTheme.cardBg || 'rgba(15, 23, 42, 0.72)'} !important; border-color: ${mainTheme.aiCardBorder || 'rgba(180, 220, 255, 0.18)'} !important; }
       .settings-modal-container :is([class*="border-border"], [class*="divide-border"] > *) { border-color: ${cardBorder} !important; }
@@ -1100,7 +1119,10 @@
       if (parent) Array.from(parent.children).forEach((ch) => { ch.style.display = ''; });
     }
     const settingsModal = document.querySelector('.settings-modal-container');
-    if (settingsModal) delete settingsModal.dataset.agyCustomTab;
+    if (settingsModal) {
+      delete settingsModal.dataset.agyCustomTab;
+      delete settingsModal.dataset.agyUsageTab;
+    }
     const shell = document.querySelector('.agy-shell');
     if (shell) {
       delete shell.dataset.agyHoleActive;
@@ -1117,6 +1139,7 @@
 
   function activateSettingsCustomTab(modal) {
     if (!modal) return false;
+    deactivateSettingsUsageTab(modal);
     const customBtn = modal.querySelector('#agy-settings-custom-theme-btn');
     const tabStack = modal.querySelector('div.flex.w-full.h-full.overflow-auto.min-h-0 > div.grow.w-full') || modal.querySelector('div.grow.w-full');
     if (!customBtn || !tabStack) return false;
@@ -1142,6 +1165,36 @@
     if (customBtn) delete customBtn.dataset.agyActive;
     const inlinePane = modal.querySelector('#agy-custom-theme-inline-pane');
     if (inlinePane) inlinePane.style.display = 'none';
+  }
+
+  function activateSettingsUsageTab(modal) {
+    if (!modal) return false;
+    deactivateSettingsCustomTab(modal);
+    const usageBtn = modal.querySelector('#agy-settings-usage-btn');
+    const tabStack = modal.querySelector('div.flex.w-full.h-full.overflow-auto.min-h-0 > div.grow.w-full') || modal.querySelector('div.grow.w-full');
+    if (!usageBtn || !tabStack) return false;
+    modal.dataset.agyUsageTab = '1';
+    usageBtn.dataset.agyActive = '1';
+    let pane = tabStack.querySelector('#agy-usage-inline-pane');
+    if (!pane) {
+      pane = document.createElement('div');
+      pane.id = 'agy-usage-inline-pane';
+      pane.className = 'w-full bg-transparent h-full overflow-y-auto';
+      pane.innerHTML = '<div id="agy-usage-inline-inner" class="p-6 flex flex-col gap-4 w-full max-w-2xl mx-auto"></div>';
+      tabStack.appendChild(pane);
+    }
+    pane.style.display = 'block';
+    renderUsagePanel(pane.querySelector('#agy-usage-inline-inner') || pane);
+    return true;
+  }
+
+  function deactivateSettingsUsageTab(modal) {
+    if (!modal) return;
+    delete modal.dataset.agyUsageTab;
+    const usageBtn = modal.querySelector('#agy-settings-usage-btn');
+    if (usageBtn) delete usageBtn.dataset.agyActive;
+    const pane = modal.querySelector('#agy-usage-inline-pane');
+    if (pane) pane.style.display = 'none';
   }
 
   function openCustomThemeModal() {
@@ -1515,7 +1568,11 @@
         const btn = e.target.closest('button');
         if (!btn) return;
         if (btn.id === 'agy-settings-custom-theme-btn') { activateSettingsCustomTab(modal); return; }
-        if (btn.closest('.bg-sidebar') && modal.dataset.agyCustomTab === '1') deactivateSettingsCustomTab(modal);
+        if (btn.id === 'agy-settings-usage-btn') { activateSettingsUsageTab(modal); return; }
+        if (btn.closest('.bg-sidebar')) {
+          if (modal.dataset.agyCustomTab === '1') deactivateSettingsCustomTab(modal);
+          if (modal.dataset.agyUsageTab === '1') deactivateSettingsUsageTab(modal);
+        }
       }, true);
     }
     if (modal.querySelector('#agy-settings-custom-theme-item')) return;
@@ -1528,6 +1585,14 @@
     item.className = 'relative group/nav-item mx-2';
     item.innerHTML = `<button type="button" id="agy-settings-custom-theme-btn" data-testid="settings-nav-item-CustomTheme" class="flex items-center gap-1.5 w-full px-2 py-1 rounded-lg cursor-pointer border-none text-left transition-all outline-none hover:bg-sidebar-muted"><span class="transition-colors select-none truncate flex-1 text-secondary-foreground group-hover/nav-item:text-foreground">Custom Theme</span></button>`;
     anchorRow.parentNode.insertBefore(item, anchorRow.nextSibling);
+
+    if (!modal.querySelector('#agy-settings-usage-item')) {
+      const usageItem = document.createElement('div');
+      usageItem.id = 'agy-settings-usage-item';
+      usageItem.className = 'relative group/nav-item mx-2';
+      usageItem.innerHTML = `<button type="button" id="agy-settings-usage-btn" data-testid="settings-nav-item-Usage" class="flex items-center gap-1.5 w-full px-2 py-1 rounded-lg cursor-pointer border-none text-left transition-all outline-none hover:bg-sidebar-muted"><span class="transition-colors select-none truncate flex-1 text-secondary-foreground group-hover/nav-item:text-foreground">Usage</span></button>`;
+      anchorRow.parentNode.insertBefore(usageItem, item.nextSibling);
+    }
   }
 
   function hookSidebarScroll() {
@@ -2204,6 +2269,209 @@
     return { label, usd, inTok, cacheTok, cacheWriteTok, outTok };
   }
 
+  const USAGE_LEDGER_KEY = 'agy_usage_ledger_v1';
+  const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function loadUsageLedger() {
+    try {
+      const raw = localStorage.getItem(USAGE_LEDGER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch { return {}; }
+  }
+
+  function saveUsageLedger(ledger) {
+    try {
+      const cutoff = Date.now() - SEVEN_DAYS_MS;
+      const clean = {};
+      for (const [k, v] of Object.entries(ledger)) {
+        if (Array.isArray(v) && Number(v[0]) >= cutoff) clean[k] = v;
+      }
+      localStorage.setItem(USAGE_LEDGER_KEY, JSON.stringify(clean));
+    } catch {}
+  }
+
+  function aggregateUsage(windowMs) {
+    const ledger = loadUsageLedger();
+    const cutoff = Date.now() - windowMs;
+    const chats = new Set();
+    const byModel = {};
+    let turns = 0, inTok = 0, outTok = 0, cwTok = 0, cacheTok = 0, usd = 0;
+    for (const [key, entry] of Object.entries(ledger)) {
+      if (!Array.isArray(entry) || Number(entry[0]) < cutoff) continue;
+      const cid = key.split(':')[0];
+      if (cid) chats.add(cid);
+      const iT = Number(entry[1] || 0);
+      const oT = Number(entry[2] || 0);
+      const wT = Number(entry[3] || 0);
+      const cT = Number(entry[4] || 0);
+      const uVal = Number(entry[5] || 0);
+      const mdl = String(entry[6] || 'Gemini');
+      turns += 1;
+      inTok += iT;
+      outTok += oT;
+      cwTok += wT;
+      cacheTok += cT;
+      usd += uVal;
+      if (!byModel[mdl]) byModel[mdl] = { turns: 0, tokens: 0, usd: 0 };
+      byModel[mdl].turns += 1;
+      byModel[mdl].tokens += iT + oT + wT + cT;
+      byModel[mdl].usd += uVal;
+    }
+    const totalTok = inTok + outTok + cwTok + cacheTok;
+    const totalIn = inTok + cacheTok;
+    const cacheHitPct = totalIn > 0 ? Math.round((cacheTok / totalIn) * 100) : 0;
+    return { turns, chats: chats.size, inTok, outTok, cwTok, cacheTok, totalTok, usd, cacheHitPct, byModel };
+  }
+
+  let activeUsageWindow = '5h';
+  function renderUsagePanel(container) {
+    if (!container) return;
+    container.textContent = '';
+
+    const topBar = mkEl('div', 'flex items-center justify-between gap-3');
+    const titleWrap = mkEl('div');
+    const h2 = mkEl('h2', 'text-lg font-semibold', 'Usage');
+    const sub = mkEl('div', 'text-xs opacity-75', 'Live quota limits & local token / estimated cost summary');
+    titleWrap.append(h2, sub);
+
+    const actions = mkEl('div', 'flex items-center gap-2');
+    const segWrap = mkEl('div', 'agy-us-seg-wrap');
+    const btn5h = mkEl('button', 'agy-us-seg-btn', '5 Hours');
+    btn5h.type = 'button';
+    if (activeUsageWindow === '5h') btn5h.dataset.active = '1';
+    const btn1w = mkEl('button', 'agy-us-seg-btn', '7 Days (1w)');
+    btn1w.type = 'button';
+    if (activeUsageWindow === '1w') btn1w.dataset.active = '1';
+    btn5h.addEventListener('click', () => { activeUsageWindow = '5h'; renderUsagePanel(container); });
+    btn1w.addEventListener('click', () => { activeUsageWindow = '1w'; renderUsagePanel(container); });
+    segWrap.append(btn5h, btn1w);
+
+    const refreshBtn = mkEl('button', 'agy-us-seg-btn', 'Refresh');
+    refreshBtn.type = 'button';
+    refreshBtn.style.border = '1px solid rgba(180,220,255,0.22)';
+    refreshBtn.addEventListener('click', async () => {
+      refreshBtn.textContent = '...';
+      await refreshGeminiQuota(true);
+      renderUsagePanel(container);
+    });
+    actions.append(segWrap, refreshBtn);
+    topBar.append(titleWrap, actions);
+    container.appendChild(topBar);
+
+    // 1. Live Quota Limits Card (5h & Weekly)
+    const quotaCard = mkEl('div', 'agy-us-card flex flex-col gap-3');
+    quotaCard.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75', 'Live Quota Limits'));
+    const buildQuotaBar = (label, bucket) => {
+      const wrap = mkEl('div');
+      const row = mkEl('div', 'flex items-center justify-between text-xs');
+      const left = mkEl('span', 'font-medium', label);
+      const hasPct = bucket && bucket.pct !== null;
+      const usedPct = hasPct ? (100 - bucket.pct) : 0;
+      const rightTxt = hasPct ? `${bucket.pct}% left (${formatResetLabel(bucket.resetTime) || 'active'})` : 'Unavailable';
+      const right = mkEl('span', 'opacity-85', rightTxt);
+      row.append(left, right);
+      const track = mkEl('div', 'agy-us-qtrack');
+      const fill = mkEl('div', 'agy-us-qfill');
+      fill.style.width = `${hasPct ? bucket.pct : 0}%`;
+      fill.style.background = !hasPct ? '#64748b' : (bucket.pct < 20 ? '#ef4444' : (usedPct > 65 ? '#f59e0b' : '#22c55e'));
+      track.appendChild(fill);
+      wrap.append(row, track);
+      return wrap;
+    };
+    quotaCard.append(
+      buildQuotaBar('5-hour limit', quotaRt.data?.fiveH || null),
+      buildQuotaBar('Weekly limit', quotaRt.data?.oneW || null),
+    );
+    container.appendChild(quotaCard);
+
+    // 2. Claude-style Activity & Tokens Card for selected window (5h or 1w)
+    const winMs = activeUsageWindow === '5h' ? FIVE_HOURS_MS : SEVEN_DAYS_MS;
+    const winTitle = activeUsageWindow === '5h' ? 'Activity & Tokens (Last 5 Hours)' : 'Activity & Tokens (Last 7 Days)';
+    const stats = aggregateUsage(winMs);
+
+    const tokCard = mkEl('div', 'agy-us-card flex flex-col gap-4');
+    tokCard.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75', winTitle));
+
+    const grid = mkEl('div', 'agy-us-grid');
+    const mkStat = (val, lbl, color) => {
+      const box = mkEl('div');
+      const v = mkEl('div', 'agy-us-stat-val', val);
+      if (color) v.style.color = color;
+      box.append(v, mkEl('div', 'agy-us-stat-lbl', lbl));
+      return box;
+    };
+    grid.append(
+      mkStat(String(stats.turns), 'Turns'),
+      mkStat(String(stats.chats), 'Chats'),
+      mkStat(formatUsd(stats.usd), 'Est. Cost', '#fbbf24'),
+      mkStat(`${stats.cacheHitPct}%`, 'Cache hit', '#22c55e'),
+    );
+    tokCard.appendChild(grid);
+
+    const tokSec = mkEl('div');
+    const tokHead = mkEl('div', 'flex items-center justify-between text-sm font-medium');
+    tokHead.append(mkEl('span', '', 'Tokens'), mkEl('span', 'font-semibold', formatCompactTokens(stats.totalTok)));
+
+    const segs = [
+      { label: 'Input', val: stats.inTok, color: '#3b82f6' },
+      { label: 'Output', val: stats.outTok, color: '#f97316' },
+      ...(stats.cwTok > 0 ? [{ label: 'Cache write', val: stats.cwTok, color: '#14b8a6' }] : []),
+      { label: 'Cache read', val: stats.cacheTok, color: '#eab308' },
+    ];
+    const bar = mkEl('div', 'agy-us-bar');
+    const legend = mkEl('div', 'agy-us-legend');
+    segs.forEach((s) => {
+      if (s.val > 0 && stats.totalTok > 0) {
+        const segEl = mkEl('span', 'agy-us-bar-seg');
+        segEl.style.background = s.color;
+        segEl.style.flex = `${s.val} 0 auto`;
+        bar.appendChild(segEl);
+      }
+      const item = mkEl('span', 'agy-us-leg-item');
+      const sq = mkEl('span', 'agy-us-sq');
+      sq.style.background = s.color;
+      const lbl = mkEl('span', 'opacity-80', s.label);
+      const val = mkEl('span', 'font-semibold', formatCompactTokens(s.val));
+      item.append(sq, lbl, val);
+      legend.appendChild(item);
+    });
+    tokSec.append(tokHead, bar, legend);
+    tokCard.appendChild(tokSec);
+    container.appendChild(tokCard);
+
+    // 3. Per-model breakdown (if any)
+    const modelEntries = Object.entries(stats.byModel).sort((a, b) => b[1].usd - a[1].usd);
+    if (modelEntries.length > 0) {
+      const mCard = mkEl('div', 'agy-us-card flex flex-col gap-1');
+      mCard.appendChild(mkEl('div', 'text-xs font-semibold uppercase tracking-wider opacity-75 mb-1', 'By Model'));
+      modelEntries.forEach(([mName, mStats]) => {
+        const row = mkEl('div', 'agy-us-tbl-row');
+        row.append(
+          mkEl('span', 'font-medium', mName),
+          mkEl('span', 'opacity-85', `${mStats.turns} turns \u00b7 ${formatCompactTokens(mStats.tokens)} tok \u00b7 ${formatUsd(mStats.usd)}`),
+        );
+        mCard.appendChild(row);
+      });
+      container.appendChild(mCard);
+    }
+
+    // 4. Footer note + Reset button
+    const foot = mkEl('div', 'flex items-center justify-between gap-3 text-xs opacity-70 pt-1');
+    foot.appendChild(mkEl('span', '', 'Token & cost totals are tracked locally across chats (rolling 7-day window).'));
+    const resetBtn = mkEl('button', 'agy-us-seg-btn', 'Reset Stats');
+    resetBtn.type = 'button';
+    resetBtn.style.border = '1px solid rgba(239,68,68,0.35)';
+    resetBtn.style.color = '#f87171';
+    resetBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(USAGE_LEDGER_KEY); } catch {}
+      renderUsagePanel(container);
+    });
+    foot.appendChild(resetBtn);
+    container.appendChild(foot);
+  }
+
   function resetContextRuntime(cascadeId) {
     quotaRt.ctxCascadeId = cascadeId || null;
     quotaRt.ctxOffset = 0;
@@ -2229,10 +2497,14 @@
     const json = await resp.json();
     const list = Array.isArray(json?.generatorMetadata) ? json.generatorMetadata : [];
     if (list.length > 0) {
+      const startOffset = quotaRt.ctxOffset;
       quotaRt.ctxOffset += list.length;
       const costAcc = quotaRt.cost || { lastUsd: 0, sessionUsd: 0, lastModel: '', lastIn: 0, lastCache: 0, lastCacheWrite: 0, lastOut: 0, totalIn: 0, totalCache: 0, totalCacheWrite: 0, totalOut: 0 };
+      const ledger = loadUsageLedger();
+      let ledgerDirty = false;
       let hasCost = false;
-      for (const item of list) {
+      for (let idx = 0; idx < list.length; idx += 1) {
+        const item = list[idx];
         const tc = calcTurnUsageCost(item?.chatModel);
         if (!tc) continue;
         hasCost = true;
@@ -2247,7 +2519,16 @@
         costAcc.totalCache += tc.cacheTok;
         costAcc.totalCacheWrite = (costAcc.totalCacheWrite || 0) + (tc.cacheWriteTok || 0);
         costAcc.totalOut += tc.outTok;
+        const turnKey = `${cascadeId}:${startOffset + idx}`;
+        if (!ledger[turnKey]) {
+          const rawTs = item?.chatModel?.timestamp || item?.timestamp;
+          const parsedTs = rawTs ? Date.parse(rawTs) : NaN;
+          const ts = Number.isFinite(parsedTs) ? parsedTs : Date.now();
+          ledger[turnKey] = [ts, tc.inTok, tc.outTok, tc.cacheWriteTok || 0, tc.cacheTok, +tc.usd.toFixed(6), tc.label || 'Gemini'];
+          ledgerDirty = true;
+        }
       }
+      if (ledgerDirty) saveUsageLedger(ledger);
       if (hasCost) quotaRt.cost = costAcc;
       const next = extractContextFromMetadata(list);
       if (next) {
