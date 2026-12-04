@@ -3,7 +3,7 @@
   const THEME_KEYS = Object.keys(THEMES);
   const DEFAULT_THEME_KEY = THEME_KEYS[0] || 'Columbina Lunar';
   const CHECK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-  const STALE_IDS = ['agy-wp-preload', 'agy-google-fonts', 'agy-google-fonts-preview', 'agy-custom-theme-sidebar-btn', 'agy-settings-custom-theme-item', 'agy-custom-theme-settings-btn', 'agy-settings-usage-item', 'agy-settings-usage-btn', 'agy-usage-inline-pane', 'agy-custom-theme-modal-backdrop', 'agy-quota-tooltip', 'agy-ambient-canvas'];
+  const STALE_IDS = ['agy-wp-preload', 'agy-google-fonts', 'agy-google-fonts-preview', 'agy-custom-theme-sidebar-btn', 'agy-settings-custom-theme-item', 'agy-custom-theme-settings-btn', 'agy-settings-usage-item', 'agy-settings-usage-btn', 'agy-usage-inline-pane', 'agy-settings-byom-item', 'agy-settings-byom-btn', 'agy-byom-inline-pane', 'agy-custom-theme-modal-backdrop', 'agy-quota-tooltip', 'agy-ambient-canvas'];
 
   const FONT_PRESETS = {
     default: { label: 'App Default', css: '' },
@@ -926,11 +926,15 @@
       .settings-modal-container .bg-background { background: transparent !important; }
       .settings-modal-container .bg-sidebar { background: ${mainTheme.modalHeaderBg || 'rgba(15, 23, 42, 0.78)'} !important; border-right: 1px solid ${sbEdge} !important; }
       .settings-modal-container .border-sidebar-border { border-color: ${sbEdge} !important; }
-      .settings-modal-container:not([data-agy-custom-tab="1"]) .bg-sidebar-secondary,
-      .settings-modal-container #agy-settings-custom-theme-btn[data-agy-active="1"] { background: ${mainTheme.cardSelectedBg || 'rgba(38, 32, 68, 0.76)'} !important; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor} !important; }
-      .settings-modal-container[data-agy-custom-tab="1"] .bg-sidebar-secondary { background: transparent !important; box-shadow: none !important; }
+      .settings-modal-container:not([data-agy-custom-tab="1"]):not([data-agy-byom-tab="1"]) .bg-sidebar-secondary,
+      .settings-modal-container #agy-settings-custom-theme-btn[data-agy-active="1"],
+      .settings-modal-container #agy-settings-byom-btn[data-agy-active="1"] { background: ${mainTheme.cardSelectedBg || 'rgba(38, 32, 68, 0.76)'} !important; box-shadow: inset 0 0 0 1px ${mainTheme.borderColor} !important; }
+      .settings-modal-container[data-agy-custom-tab="1"] .bg-sidebar-secondary,
+      .settings-modal-container[data-agy-byom-tab="1"] .bg-sidebar-secondary { background: transparent !important; box-shadow: none !important; }
       .settings-modal-container[data-agy-custom-tab="1"] div.grow.w-full > :not(#agy-custom-theme-inline-pane) { display: none !important; }
       .settings-modal-container[data-agy-custom-tab="1"] #agy-custom-theme-inline-pane { display: block !important; }
+      .settings-modal-container[data-agy-byom-tab="1"] div.grow.w-full > :not(#agy-byom-inline-pane) { display: none !important; }
+      .settings-modal-container[data-agy-byom-tab="1"] #agy-byom-inline-pane { display: flex !important; flex-direction: column !important; }
       .settings-modal-container .bg-sidebar button:hover:not([data-agy-active="1"]) { background: ${sidebarHoverBg} !important; }
       .settings-modal-container :is(.agy-card, .bg-card, .bg-popover) { background: ${mainTheme.cardBg || 'rgba(15, 23, 42, 0.72)'} !important; border-color: ${mainTheme.aiCardBorder || 'rgba(180, 220, 255, 0.18)'} !important; }
       .settings-modal-container :is([class*="border-border"], [class*="divide-border"] > *) { border-color: ${cardBorder} !important; }
@@ -1426,6 +1430,7 @@
     if (settingsModal) {
       delete settingsModal.dataset.agyCustomTab;
       delete settingsModal.dataset.agyUsageTab;
+      delete settingsModal.dataset.agyByomTab;
     }
     const shell = document.querySelector('.agy-shell');
     if (shell) {
@@ -1443,6 +1448,7 @@
 
   function activateSettingsCustomTab(modal) {
     if (!modal) return false;
+    deactivateSettingsByomTab(modal);
     const customBtn = modal.querySelector('#agy-settings-custom-theme-btn');
     const tabStack = modal.querySelector('div.flex.w-full.h-full.overflow-auto.min-h-0 > div.grow.w-full') || modal.querySelector('div.grow.w-full');
     if (!customBtn || !tabStack) return false;
@@ -1468,6 +1474,56 @@
     if (customBtn) delete customBtn.dataset.agyActive;
     const inlinePane = modal.querySelector('#agy-custom-theme-inline-pane');
     if (inlinePane) inlinePane.style.display = 'none';
+  }
+
+  const BYOM_STUDIO_URL = 'http://127.0.0.1:24180/studio';
+
+  function activateSettingsByomTab(modal) {
+    if (!modal) return false;
+    deactivateSettingsCustomTab(modal);
+    const byomBtn = modal.querySelector('#agy-settings-byom-btn');
+    const tabStack = modal.querySelector('div.flex.w-full.h-full.overflow-auto.min-h-0 > div.grow.w-full') || modal.querySelector('div.grow.w-full');
+    if (!byomBtn || !tabStack) return false;
+    modal.dataset.agyByomTab = '1';
+    byomBtn.dataset.agyActive = '1';
+    let pane = tabStack.querySelector('#agy-byom-inline-pane');
+    if (!pane) {
+      pane = document.createElement('div');
+      pane.id = 'agy-byom-inline-pane';
+      pane.className = 'w-full bg-transparent h-full p-3 gap-2';
+      pane.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px;flex-shrink:0;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:15px;font-weight:600;color:#f4f4f5;">BYOM Studio</span>
+            <span style="font-size:11px;color:#a1a1aa;">${BYOM_STUDIO_URL}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" id="agy-byom-reload-btn" style="padding:4px 10px;border-radius:7px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#f4f4f5;font-size:11.5px;cursor:pointer;">Reload</button>
+            <button type="button" id="agy-byom-ext-btn" style="padding:4px 10px;border-radius:7px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#f4f4f5;font-size:11.5px;cursor:pointer;">Open in Browser</button>
+          </div>
+        </div>
+        <iframe id="agy-byom-iframe" src="${BYOM_STUDIO_URL}" style="flex:1;width:100%;height:100%;min-height:420px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;background:#0b0f1a;"></iframe>
+      `;
+      tabStack.appendChild(pane);
+      pane.querySelector('#agy-byom-reload-btn')?.addEventListener('click', () => {
+        const fr = pane.querySelector('#agy-byom-iframe');
+        if (fr) fr.src = `${BYOM_STUDIO_URL}?t=${Date.now()}`;
+      });
+      pane.querySelector('#agy-byom-ext-btn')?.addEventListener('click', () => {
+        try { window.open(BYOM_STUDIO_URL, '_blank', 'noopener'); } catch {}
+      });
+    }
+    pane.style.display = 'flex';
+    return true;
+  }
+
+  function deactivateSettingsByomTab(modal) {
+    if (!modal) return;
+    delete modal.dataset.agyByomTab;
+    const byomBtn = modal.querySelector('#agy-settings-byom-btn');
+    if (byomBtn) delete byomBtn.dataset.agyActive;
+    const pane = modal.querySelector('#agy-byom-inline-pane');
+    if (pane) pane.style.display = 'none';
   }
 
   function openCustomThemeModal() {
@@ -1844,19 +1900,32 @@
         const btn = e.target.closest('button');
         if (!btn) return;
         if (btn.id === 'agy-settings-custom-theme-btn') { activateSettingsCustomTab(modal); return; }
-        if (btn.closest('.bg-sidebar') && modal.dataset.agyCustomTab === '1') deactivateSettingsCustomTab(modal);
+        if (btn.id === 'agy-settings-byom-btn') { activateSettingsByomTab(modal); return; }
+        if (btn.closest('.bg-sidebar')) {
+          if (modal.dataset.agyCustomTab === '1') deactivateSettingsCustomTab(modal);
+          if (modal.dataset.agyByomTab === '1') deactivateSettingsByomTab(modal);
+        }
       }, true);
     }
-    if (modal.querySelector('#agy-settings-custom-theme-item')) return;
-    const appBtn = modal.querySelector('[data-testid="settings-nav-item-Appearance"]') ||
-      Array.from(modal.querySelectorAll('.bg-sidebar button')).find((b) => (b.textContent || '').trim() === 'Appearance');
-    const anchorRow = appBtn ? (appBtn.closest('.group\\/nav-item') || appBtn.parentElement) : null;
-    if (!anchorRow?.parentNode) return;
-    const item = document.createElement('div');
-    item.id = 'agy-settings-custom-theme-item';
-    item.className = 'relative group/nav-item mx-2';
-    item.innerHTML = `<button type="button" id="agy-settings-custom-theme-btn" data-testid="settings-nav-item-CustomTheme" class="flex items-center gap-1.5 w-full px-2 py-1 rounded-lg cursor-pointer border-none text-left transition-all outline-none hover:bg-sidebar-muted"><span class="transition-colors select-none truncate flex-1 text-secondary-foreground group-hover/nav-item:text-foreground">Custom Theme</span></button>`;
-    anchorRow.parentNode.insertBefore(item, anchorRow.nextSibling);
+    let customItem = modal.querySelector('#agy-settings-custom-theme-item');
+    if (!customItem) {
+      const appBtn = modal.querySelector('[data-testid="settings-nav-item-Appearance"]') ||
+        Array.from(modal.querySelectorAll('.bg-sidebar button')).find((b) => (b.textContent || '').trim() === 'Appearance');
+      const anchorRow = appBtn ? (appBtn.closest('.group\\/nav-item') || appBtn.parentElement) : null;
+      if (!anchorRow?.parentNode) return;
+      customItem = document.createElement('div');
+      customItem.id = 'agy-settings-custom-theme-item';
+      customItem.className = 'relative group/nav-item mx-2';
+      customItem.innerHTML = `<button type="button" id="agy-settings-custom-theme-btn" data-testid="settings-nav-item-CustomTheme" class="flex items-center gap-1.5 w-full px-2 py-1 rounded-lg cursor-pointer border-none text-left transition-all outline-none hover:bg-sidebar-muted"><span class="transition-colors select-none truncate flex-1 text-secondary-foreground group-hover/nav-item:text-foreground">Custom Theme</span></button>`;
+      anchorRow.parentNode.insertBefore(customItem, anchorRow.nextSibling);
+    }
+    if (!modal.querySelector('#agy-settings-byom-item') && customItem?.parentNode) {
+      const byomItem = document.createElement('div');
+      byomItem.id = 'agy-settings-byom-item';
+      byomItem.className = 'relative group/nav-item mx-2';
+      byomItem.innerHTML = `<button type="button" id="agy-settings-byom-btn" data-testid="settings-nav-item-ByomStudio" class="flex items-center gap-1.5 w-full px-2 py-1 rounded-lg cursor-pointer border-none text-left transition-all outline-none hover:bg-sidebar-muted"><span class="transition-colors select-none truncate flex-1 text-secondary-foreground group-hover/nav-item:text-foreground">BYOM Studio</span></button>`;
+      customItem.parentNode.insertBefore(byomItem, customItem.nextSibling);
+    }
   }
 
   function hookSidebarScroll() {
@@ -2738,7 +2807,10 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTitleBarOverlay(); }, sig);
   document.querySelectorAll('[data-agy-scroll-bound]').forEach((el) => delete el.dataset.agyScrollBound);
   document.querySelectorAll('[data-agy-tbo-mounted]').forEach((el) => delete el.dataset.agyTboMounted);
-  document.querySelectorAll('.settings-modal-container[data-agy-usage-tab]').forEach((el) => delete el.dataset.agyUsageTab);
+  document.querySelectorAll('.settings-modal-container[data-agy-usage-tab], .settings-modal-container[data-agy-byom-tab]').forEach((el) => {
+    delete el.dataset.agyUsageTab;
+    delete el.dataset.agyByomTab;
+  });
   try {
     ['agy_usage_ledger_v1', 'agy_usage_ledger_v2', 'agy_usage_meta_v1', 'agy_usage_meta_v2'].forEach((k) => localStorage.removeItem(k));
   } catch {}
