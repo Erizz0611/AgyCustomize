@@ -32,6 +32,7 @@
     "stickerH": 46,
     "stickerTop": -19,
     "stickerRight": -12,
+    "ambientFx": "kuuhenki",
     "usagePalette": {
       "quotaRing": "#7dd3fc",
       "quotaDot": "#7dd3fc",

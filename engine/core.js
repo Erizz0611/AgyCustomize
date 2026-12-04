@@ -3,7 +3,7 @@
   const THEME_KEYS = Object.keys(THEMES);
   const DEFAULT_THEME_KEY = THEME_KEYS[0] || 'Columbina Lunar';
   const CHECK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-  const STALE_IDS = ['agy-wp-preload', 'agy-google-fonts', 'agy-google-fonts-preview', 'agy-custom-theme-sidebar-btn', 'agy-settings-custom-theme-item', 'agy-custom-theme-settings-btn', 'agy-settings-usage-item', 'agy-settings-usage-btn', 'agy-usage-inline-pane', 'agy-custom-theme-modal-backdrop', 'agy-quota-tooltip'];
+  const STALE_IDS = ['agy-wp-preload', 'agy-google-fonts', 'agy-google-fonts-preview', 'agy-custom-theme-sidebar-btn', 'agy-settings-custom-theme-item', 'agy-custom-theme-settings-btn', 'agy-settings-usage-item', 'agy-settings-usage-btn', 'agy-usage-inline-pane', 'agy-custom-theme-modal-backdrop', 'agy-quota-tooltip', 'agy-ambient-canvas'];
 
   const FONT_PRESETS = {
     default: { label: 'App Default', css: '' },
@@ -29,6 +29,7 @@
     dimming: ['agy_dimming_v3', 38, 'int'],
     wpEnabled: ['agy_wp_enabled_v3', true, 'bool'],
     ideSyncEnabled: ['agy_ide_sync_v3', true, 'bool'],
+    ambientFx: ['agy_ambient_fx_v3', true, 'bool'],
     appFont: ['agy_app_font_v3', 'default', 'str'],
     customWp: ['agy_custom_wp_v3', '', 'str'],
     customLogo: ['agy_custom_logo_v3', '', 'str'],
@@ -38,7 +39,7 @@
     avatarSize: ['agy_avatar_size_v3', 32, 'int'],
     avatarRadius: ['agy_avatar_radius_v3', 50, 'int'],
   };
-  const CORE_SAVE_KEYS = ['themeName', 'bubbleName', 'dimming', 'wpEnabled', 'ideSyncEnabled', 'appFont'];
+  const CORE_SAVE_KEYS = ['themeName', 'bubbleName', 'dimming', 'wpEnabled', 'ideSyncEnabled', 'ambientFx', 'appFont'];
 
   const flipCache = new Map();
   const numOr = (v, d) => {
@@ -1071,9 +1072,252 @@
 
     syncTitleBarOverlay(st);
     scheduleTitleBarSync(st);
+    syncAmbientParticles(st, mainTheme);
     if (window.__AGY_QUOTA_RT__?.hoverTarget?.isConnected) {
       try { updateQuotaTooltipContent(); } catch {}
     }
+  }
+
+  function createKuuhenkiSprite(pal, size = 72) {
+    const cv = document.createElement('canvas');
+    cv.width = size;
+    cv.height = Math.round(size * 1.25);
+    const ctx = cv.getContext('2d');
+    if (!ctx) return cv;
+    const cx = cv.width / 2;
+    const cy = size * 0.42;
+    const s = size / 100;
+
+    const aura = ctx.createRadialGradient(cx, cy + 2 * s, 3 * s, cx, cy + 2 * s, 46 * s);
+    aura.addColorStop(0, pal.aura0);
+    aura.addColorStop(0.5, pal.aura1);
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 2 * s, 46 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    const drawRibbon = (dir) => {
+      const g = ctx.createLinearGradient(cx + dir * 10 * s, cy - 14 * s, cx + dir * 32 * s, cy + 48 * s);
+      g.addColorStop(0, pal.bodyTop);
+      g.addColorStop(0.5, pal.bodyMid);
+      g.addColorStop(1, pal.ribbonEnd);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * 8 * s, cy - 15 * s);
+      ctx.bezierCurveTo(cx + dir * 24 * s, cy - 18 * s, cx + dir * 38 * s, cy + 2 * s, cx + dir * 33 * s, cy + 32 * s);
+      ctx.bezierCurveTo(cx + dir * 31 * s, cy + 44 * s, cx + dir * 26 * s, cy + 50 * s, cx + dir * 23 * s, cy + 46 * s);
+      ctx.bezierCurveTo(cx + dir * 27 * s, cy + 28 * s, cx + dir * 24 * s, cy + 6 * s, cx + dir * 11 * s, cy - 1 * s);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawRibbon(-1);
+    drawRibbon(1);
+
+    const tailGrad = ctx.createLinearGradient(cx, cy - 4 * s, cx, cy + 44 * s);
+    tailGrad.addColorStop(0, pal.bodyMid);
+    tailGrad.addColorStop(0.65, pal.bodyMidSoft);
+    tailGrad.addColorStop(1, pal.bodyTip);
+    ctx.fillStyle = tailGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - 13 * s, cy + 2 * s);
+    ctx.bezierCurveTo(cx - 14 * s, cy + 22 * s, cx - 7 * s, cy + 34 * s, cx + 1.5 * s, cy + 44 * s);
+    ctx.bezierCurveTo(cx + 8 * s, cy + 33 * s, cx + 14 * s, cy + 20 * s, cx + 13 * s, cy + 2 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    const headGrad = ctx.createRadialGradient(cx, cy - 6 * s, 3 * s, cx, cy, 20 * s);
+    headGrad.addColorStop(0, '#ffffff');
+    headGrad.addColorStop(0.45, pal.bodyTop);
+    headGrad.addColorStop(0.85, pal.bodyMid);
+    headGrad.addColorStop(1, pal.bodyMidSoft);
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 1 * s, 17.5 * s, 16.5 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const orbGlow = ctx.createRadialGradient(cx, cy - 2 * s, 1 * s, cx, cy - 2 * s, 13 * s);
+    orbGlow.addColorStop(0, 'rgba(255,255,255,1)');
+    orbGlow.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+    orbGlow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = orbGlow;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 2 * s, 13 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 2 * s, 7.2 * s, 0, Math.PI * 2);
+    ctx.fill();
+    return cv;
+  }
+
+  function createLunarMoteSprite(color, size = 16) {
+    const cv = document.createElement('canvas');
+    cv.width = size;
+    cv.height = size;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return cv;
+    const c = size / 2;
+    const g = ctx.createRadialGradient(c, c, 0, c, c, c);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.4, color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c, c, c, 0, Math.PI * 2);
+    ctx.fill();
+    return cv;
+  }
+
+  function stopAmbientParticles() {
+    const rt = window.__AGY_AMBIENT_RT__;
+    if (rt) {
+      if (rt.raf) cancelAnimationFrame(rt.raf);
+      try { rt.ac?.abort(); } catch {}
+      rt.canvas?.remove();
+    }
+    window.__AGY_AMBIENT_RT__ = null;
+    document.getElementById('agy-ambient-canvas')?.remove();
+  }
+
+  function syncAmbientParticles(stOverride, themeOverride) {
+    const st = stOverride || getState();
+    const th = themeOverride || THEMES[st.themeName] || THEMES[DEFAULT_THEME_KEY] || {};
+    const mode = (st.wpEnabled && st.ambientFx && th.ambientFx === 'kuuhenki') ? 'kuuhenki' : '';
+    if (!mode) {
+      stopAmbientParticles();
+      return;
+    }
+    if (!document.body) return;
+    const prev = window.__AGY_AMBIENT_RT__;
+    if (prev && prev.mode === mode && prev.canvas?.isConnected) return;
+
+    stopAmbientParticles();
+    const canvas = document.createElement('canvas');
+    canvas.id = 'agy-ambient-canvas';
+    canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35;';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.remove(); return; }
+
+    const sprites = [
+      createKuuhenkiSprite({
+        aura0: 'rgba(125,211,252,0.50)', aura1: 'rgba(56,189,248,0.16)',
+        bodyTop: 'rgba(224,242,254,0.98)', bodyMid: 'rgba(125,211,252,0.88)',
+        bodyMidSoft: 'rgba(56,189,248,0.44)', bodyTip: 'rgba(56,189,248,0)', ribbonEnd: 'rgba(125,211,252,0)',
+      }, 64),
+      createKuuhenkiSprite({
+        aura0: 'rgba(244,114,182,0.50)', aura1: 'rgba(251,113,133,0.16)',
+        bodyTop: 'rgba(252,231,243,0.98)', bodyMid: 'rgba(244,114,182,0.88)',
+        bodyMidSoft: 'rgba(244,114,182,0.44)', bodyTip: 'rgba(244,114,182,0)', ribbonEnd: 'rgba(244,114,182,0)',
+      }, 64),
+      createKuuhenkiSprite({
+        aura0: 'rgba(196,181,253,0.52)', aura1: 'rgba(167,139,250,0.16)',
+        bodyTop: 'rgba(245,243,255,0.98)', bodyMid: 'rgba(196,181,253,0.88)',
+        bodyMidSoft: 'rgba(167,139,250,0.44)', bodyTip: 'rgba(167,139,250,0)', ribbonEnd: 'rgba(196,181,253,0)',
+      }, 64),
+    ];
+    const motes = [
+      createLunarMoteSprite('rgba(125,211,252,0.85)', 16),
+      createLunarMoteSprite('rgba(244,114,182,0.85)', 16),
+      createLunarMoteSprite('rgba(196,181,253,0.90)', 16),
+    ];
+
+    let vw = 0, vh = 0, dpr = 1;
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vw = window.innerWidth || 1280;
+      vh = window.innerHeight || 720;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const items = [];
+    for (let i = 0; i < 22; i += 1) {
+      items.push({
+        kind: 0,
+        sp: i % 3,
+        x: rand(0, vw),
+        y: rand(0, vh),
+        sz: rand(10, 16),
+        vy: rand(12, 25),
+        vx: rand(-5, 5),
+        amp: rand(6, 16),
+        freq: rand(0.55, 1.15),
+        phase: rand(0, Math.PI * 2),
+        op: rand(0.52, 0.86),
+      });
+    }
+    for (let i = 0; i < 28; i += 1) {
+      items.push({
+        kind: 1,
+        sp: i % 3,
+        x: rand(0, vw),
+        y: rand(0, vh),
+        sz: rand(3.2, 6.2),
+        vy: rand(10, 22),
+        vx: rand(-4, 4),
+        amp: rand(3, 10),
+        freq: rand(0.7, 1.5),
+        phase: rand(0, Math.PI * 2),
+        op: rand(0.32, 0.72),
+      });
+    }
+
+    const ac = new AbortController();
+    const rt = { mode, canvas, ac, raf: 0, lastTs: 0 };
+    window.__AGY_AMBIENT_RT__ = rt;
+
+    const frame = (ts) => {
+      if (window.__AGY_AMBIENT_RT__ !== rt || !canvas.isConnected) return;
+      if (document.hidden) { rt.raf = 0; rt.lastTs = 0; return; }
+      const dt = rt.lastTs ? Math.min((ts - rt.lastTs) / 1000, 0.05) : 0.016;
+      rt.lastTs = ts;
+      const tSec = ts * 0.001;
+
+      ctx.clearRect(0, 0, vw, vh);
+      for (let i = 0; i < items.length; i += 1) {
+        const p = items[i];
+        p.y += p.vy * dt;
+        p.x += p.vx * dt;
+        if (p.y > vh + 24) { p.y = -20; p.x = rand(0, vw); }
+        if (p.x < -24) p.x = vw + 20;
+        else if (p.x > vw + 24) p.x = -20;
+
+        const sway = Math.sin(tSec * p.freq + p.phase);
+        const dx = p.x + sway * p.amp;
+        if (p.kind === 1) {
+          ctx.globalAlpha = p.op * (0.65 + 0.35 * Math.sin(tSec * 2.1 + p.phase));
+          ctx.drawImage(motes[p.sp], dx - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz);
+        } else {
+          const h = p.sz * 1.25;
+          ctx.save();
+          ctx.globalAlpha = p.op;
+          ctx.translate(dx, p.y);
+          ctx.rotate(sway * 0.16);
+          ctx.drawImage(sprites[p.sp], -p.sz / 2, -h / 2, p.sz, h);
+          ctx.restore();
+        }
+      }
+      ctx.globalAlpha = 1;
+      rt.raf = requestAnimationFrame(frame);
+    };
+
+    const resume = () => {
+      if (window.__AGY_AMBIENT_RT__ !== rt || document.hidden || rt.raf) return;
+      rt.lastTs = 0;
+      rt.raf = requestAnimationFrame(frame);
+    };
+    window.addEventListener('resize', resize, { passive: true, signal: ac.signal });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rt.raf) { cancelAnimationFrame(rt.raf); rt.raf = 0; rt.lastTs = 0; }
+      else if (!document.hidden) resume();
+    }, { signal: ac.signal });
+    resume();
   }
 
   function syncTitleBarOverlay(stOverride) {
@@ -1100,6 +1344,7 @@
 
   function removeCustomTheme() {
     clearTitleBarTimers();
+    stopAmbientParticles();
     cleanupQuotaTracker(true);
     if (window.__AGY_TICK_TIMER__) { clearTimeout(window.__AGY_TICK_TIMER__); window.__AGY_TICK_TIMER__ = 0; }
     if (window.__AGY_QUOTA_IDLE__) {
@@ -1243,6 +1488,7 @@
             <div class="agy-st-flex" style="gap: 10px;">
               <label class="agy-st-lbl" style="font-size: 12.5px; color: #d4d4d8; cursor: pointer;"><input id="agy-wp-toggle" class="agy-st-chk" type="checkbox" ${st.wpEnabled ? 'checked' : ''} /> Backdrop</label>
               <label class="agy-st-lbl" style="font-size: 12.5px; color: #d4d4d8; cursor: pointer;"><input id="agy-ide-sync-toggle" class="agy-st-chk" type="checkbox" ${st.ideSyncEnabled ? 'checked' : ''} /> Sync IDE</label>
+              ${mainTheme.ambientFx ? `<label class="agy-st-lbl" style="font-size: 12.5px; color: #d4d4d8; cursor: pointer;"><input id="agy-ambient-toggle" class="agy-st-chk" type="checkbox" ${st.ambientFx ? 'checked' : ''} /> Kuuhenki</label>` : ''}
               <label class="agy-st-lbl">Dim <input id="agy-dim-slider" class="agy-st-rng" type="range" min="15" max="92" value="${st.dimming}" style="width: 96px; accent-color: #ffffff;" /> <span id="agy-dim-val" style="min-width: 32px; text-align: right;">${st.dimming}%</span></label>
               <label class="agy-st-lbl">Blur <input id="agy-blur-slider" class="agy-st-rng" type="range" min="0" max="16" value="${st.glassBlur}" style="width: 78px; accent-color: ${mainTheme.primary};" /> <span id="agy-blur-val" style="min-width: 30px; text-align: right;">${st.glassBlur}px</span></label>
               <label class="agy-st-btn" style="border-color: ${mainTheme.borderColor};">Custom Image <input id="agy-wp-upload" type="file" accept="image/webp,image/png,.webp,.png" style="display: none;" /></label>
@@ -1434,6 +1680,8 @@
     wpToggle?.addEventListener('change', (e) => applyTheme({ wpEnabled: e.target.checked }));
     const ideSyncToggle = q('#agy-ide-sync-toggle');
     ideSyncToggle?.addEventListener('change', (e) => applyTheme({ ideSyncEnabled: e.target.checked }));
+    const ambientToggle = q('#agy-ambient-toggle');
+    ambientToggle?.addEventListener('change', (e) => applyTheme({ ambientFx: e.target.checked }));
     q('#agy-wp-upload')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -2418,6 +2666,7 @@
   }
 
   clearTitleBarTimers();
+  stopAmbientParticles();
   cleanupQuotaTracker(false);
   if (window.__AGY_TICK_RAF__) { cancelAnimationFrame(window.__AGY_TICK_RAF__); window.__AGY_TICK_RAF__ = 0; }
   if (window.__AGY_TICK_TIMER__) { clearTimeout(window.__AGY_TICK_TIMER__); window.__AGY_TICK_TIMER__ = 0; }
@@ -2446,6 +2695,7 @@
       childList: true, subtree: true, attributes: true, attributeFilter: ['data-has-browser-hole', 'data-browser-hole']
     });
     tick(true);
+    syncAmbientParticles();
   };
   if (document.body) {
     mountBodyObserver();
