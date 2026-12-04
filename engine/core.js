@@ -1486,14 +1486,11 @@
 
   function openByomSidePanel(modal) {
     closeSettingsModal(modal);
-    setTimeout(() => {
-      const a = document.createElement('a');
-      a.href = 'sidecar://agy-byom/byom_studio/';
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }, 120);
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('tab', 'sidecar__agy-byom/byom_studio__/');
+      window.location.assign(u.toString());
+    } catch {}
   }
 
   function activateSettingsByomTab(modal) {
