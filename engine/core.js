@@ -1225,15 +1225,17 @@
     ];
 
     let vw = 0, vh = 0, dpr = 1;
-    let sidebarW = 260, bandTop = 520;
+    let sidebarW = 260;
+    let compRect = null;
     const measureZones = () => {
       const sb = document.querySelector('.agy-shell .bg-sidebar');
       const sbRect = sb ? sb.getBoundingClientRect() : null;
       sidebarW = (sbRect && sbRect.width > 40) ? Math.round(sbRect.right) : 0;
-      const box = document.querySelector('[data-testid="agent-input-box"]') || document.querySelector('.agy-composer-footer');
-      const boxRect = box ? box.getBoundingClientRect() : null;
-      const targetTop = (boxRect && boxRect.top > 120) ? (boxRect.top - 95) : (vh - 185);
-      bandTop = Math.max(Math.round(vh * 0.58), Math.min(vh - 90, Math.round(targetTop)));
+      const box = document.querySelector('[data-testid="agent-input-box"]');
+      const r = box ? box.getBoundingClientRect() : null;
+      compRect = (r && r.width > 80 && r.height > 30)
+        ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }
+        : null;
     };
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1265,21 +1267,21 @@
         amp: rand(2, 6), freq: rand(0.7, 1.4), phase: rand(0, Math.PI * 2), op: rand(0.32, 0.68),
       });
     }
-    // Zone 1: Near bottom composer bar only (keeps main chat reading area clean)
-    for (let i = 0; i < 12; i += 1) {
+    // Zone 1: Strictly clipped INSIDE the composer input box
+    for (let i = 0; i < 9; i += 1) {
       items.push({
         zone: 1, kind: 0, sp: i % 3,
-        rx: rand(0.03, 0.97), y: rand(bandTop, vh),
-        sz: rand(10, 15), vy: rand(11, 22),
-        amp: rand(5, 13), freq: rand(0.55, 1.15), phase: rand(0, Math.PI * 2), op: rand(0.52, 0.86),
+        rx: rand(0.04, 0.96), ry: rand(0, 1),
+        sz: rand(9, 13.5), vy: rand(9, 17),
+        amp: rand(3, 8), freq: rand(0.6, 1.2), phase: rand(0, Math.PI * 2), op: rand(0.45, 0.78),
       });
     }
-    for (let i = 0; i < 16; i += 1) {
+    for (let i = 0; i < 14; i += 1) {
       items.push({
         zone: 1, kind: 1, sp: i % 3,
-        rx: rand(0.02, 0.98), y: rand(bandTop, vh),
-        sz: rand(3.0, 5.8), vy: rand(9, 19),
-        amp: rand(3, 8), freq: rand(0.7, 1.5), phase: rand(0, Math.PI * 2), op: rand(0.32, 0.70),
+        rx: rand(0.02, 0.98), ry: rand(0, 1),
+        sz: rand(2.6, 5.0), vy: rand(8, 15),
+        amp: rand(2, 5), freq: rand(0.7, 1.5), phase: rand(0, Math.PI * 2), op: rand(0.28, 0.62),
       });
     }
 
@@ -1287,55 +1289,78 @@
     const rt = { mode, canvas, ac, raf: 0, lastTs: 0, lastMeasure: 0 };
     window.__AGY_AMBIENT_RT__ = rt;
 
+    const drawParticle = (p, dx, dy, sway, alpha, tSec) => {
+      if (alpha <= 0.01) return;
+      if (p.kind === 1) {
+        ctx.globalAlpha = alpha * (0.65 + 0.35 * Math.sin(tSec * 2.1 + p.phase));
+        ctx.drawImage(motes[p.sp], dx - p.sz / 2, dy - p.sz / 2, p.sz, p.sz);
+      } else {
+        const h = p.sz * 1.25;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(dx, dy);
+        ctx.rotate(sway * 0.15);
+        ctx.drawImage(sprites[p.sp], -p.sz / 2, -h / 2, p.sz, h);
+        ctx.restore();
+      }
+    };
+
     const frame = (ts) => {
       if (window.__AGY_AMBIENT_RT__ !== rt || !canvas.isConnected) return;
       if (document.hidden) { rt.raf = 0; rt.lastTs = 0; return; }
       const dt = rt.lastTs ? Math.min((ts - rt.lastTs) / 1000, 0.05) : 0.016;
       rt.lastTs = ts;
-      if (ts - rt.lastMeasure > 700) {
+      if (ts - rt.lastMeasure > 450) {
         rt.lastMeasure = ts;
         measureZones();
       }
       const tSec = ts * 0.001;
-      const mainW = Math.max(120, vw - sidebarW);
 
       ctx.clearRect(0, 0, vw, vh);
-      for (let i = 0; i < items.length; i += 1) {
-        const p = items[i];
-        if (p.zone === 0 && sidebarW < 48) continue;
 
-        p.y += p.vy * dt;
-        let dx = 0;
-        let alpha = p.op;
-        const sway = Math.sin(tSec * p.freq + p.phase);
-
-        if (p.zone === 0) {
+      // Draw Zone 0: Left sidebar
+      if (sidebarW >= 48) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, sidebarW, vh);
+        ctx.clip();
+        for (let i = 0; i < items.length; i += 1) {
+          const p = items[i];
+          if (p.zone !== 0) continue;
+          p.y += p.vy * dt;
           if (p.y > vh + 18) { p.y = -16; p.rx = rand(0.06, 0.94); }
-          dx = Math.max(8, Math.min(sidebarW - 8, p.rx * sidebarW + sway * p.amp));
-        } else {
-          if (p.y > vh + 14 || p.y < bandTop - 24) { p.y = bandTop; p.rx = rand(0.03, 0.97); }
-          dx = sidebarW + p.rx * mainW + sway * p.amp;
-          if (dx < sidebarW + 6) dx = sidebarW + 6;
-          else if (dx > vw - 6) dx = vw - 6;
-          // Smooth fade-in at top of composer zone so nothing pops abruptly
-          const fadeIn = Math.max(0, Math.min(1, (p.y - bandTop) / 42));
-          alpha *= fadeIn;
+          const sway = Math.sin(tSec * p.freq + p.phase);
+          const dx = Math.max(8, Math.min(sidebarW - 8, p.rx * sidebarW + sway * p.amp));
+          drawParticle(p, dx, p.y, sway, p.op, tSec);
         }
-
-        if (alpha <= 0.01) continue;
-        if (p.kind === 1) {
-          ctx.globalAlpha = alpha * (0.65 + 0.35 * Math.sin(tSec * 2.1 + p.phase));
-          ctx.drawImage(motes[p.sp], dx - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz);
-        } else {
-          const h = p.sz * 1.25;
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.translate(dx, p.y);
-          ctx.rotate(sway * 0.16);
-          ctx.drawImage(sprites[p.sp], -p.sz / 2, -h / 2, p.sz, h);
-          ctx.restore();
-        }
+        ctx.restore();
       }
+
+      // Draw Zone 1: Strictly inside composer input box
+      if (compRect) {
+        const cr = compRect;
+        ctx.save();
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(cr.left + 1, cr.top + 1, cr.width - 2, cr.height - 2, 14);
+        } else {
+          ctx.rect(cr.left + 1, cr.top + 1, cr.width - 2, cr.height - 2);
+        }
+        ctx.clip();
+        for (let i = 0; i < items.length; i += 1) {
+          const p = items[i];
+          if (p.zone !== 1) continue;
+          p.ry += (p.vy * dt) / Math.max(40, cr.height);
+          if (p.ry > 1.15) { p.ry = -0.15; p.rx = rand(0.03, 0.97); }
+          const sway = Math.sin(tSec * p.freq + p.phase);
+          const dx = cr.left + p.rx * cr.width + sway * p.amp;
+          const dy = cr.top + p.ry * cr.height;
+          const edgeFade = Math.min(1, Math.max(0, (p.ry + 0.1) / 0.22), Math.max(0, (1.12 - p.ry) / 0.22));
+          drawParticle(p, dx, dy, sway, p.op * edgeFade, tSec);
+        }
+        ctx.restore();
+      }
+
       ctx.globalAlpha = 1;
       rt.raf = requestAnimationFrame(frame);
     };
