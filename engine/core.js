@@ -934,7 +934,7 @@
       .settings-modal-container[data-agy-custom-tab="1"] div.grow.w-full > :not(#agy-custom-theme-inline-pane) { display: none !important; }
       .settings-modal-container[data-agy-custom-tab="1"] #agy-custom-theme-inline-pane { display: block !important; }
       .settings-modal-container[data-agy-byom-tab="1"] div.grow.w-full > :not(#agy-byom-inline-pane) { display: none !important; }
-      .settings-modal-container[data-agy-byom-tab="1"] #agy-byom-inline-pane { display: flex !important; flex-direction: column !important; }
+      .settings-modal-container[data-agy-byom-tab="1"] #agy-byom-inline-pane { display: block !important; }
       .settings-modal-container .bg-sidebar button:hover:not([data-agy-active="1"]) { background: ${sidebarHoverBg} !important; }
       .settings-modal-container :is(.agy-card, .bg-card, .bg-popover) { background: ${mainTheme.cardBg || 'rgba(15, 23, 42, 0.72)'} !important; border-color: ${mainTheme.aiCardBorder || 'rgba(180, 220, 255, 0.18)'} !important; }
       .settings-modal-container :is([class*="border-border"], [class*="divide-border"] > *) { border-color: ${cardBorder} !important; }
@@ -1478,6 +1478,24 @@
 
   const BYOM_STUDIO_URL = 'http://127.0.0.1:24180/studio';
 
+  function closeSettingsModal(modal) {
+    const closeBtn = modal?.querySelector('button[aria-label*="Close" i], button[data-testid*="close" i]');
+    if (closeBtn) { closeBtn.click(); return; }
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+  }
+
+  function openByomSidePanel(modal) {
+    closeSettingsModal(modal);
+    setTimeout(() => {
+      const a = document.createElement('a');
+      a.href = 'sidecar://agy-byom/byom_studio/';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }, 120);
+  }
+
   function activateSettingsByomTab(modal) {
     if (!modal) return false;
     deactivateSettingsCustomTab(modal);
@@ -1486,34 +1504,42 @@
     if (!byomBtn || !tabStack) return false;
     modal.dataset.agyByomTab = '1';
     byomBtn.dataset.agyActive = '1';
+    const st = getState();
+    const mainTheme = THEMES[st.themeName] || THEMES[DEFAULT_THEME_KEY] || {};
+    const cardBg = mainTheme.cardBg || 'rgba(15, 23, 42, 0.82)';
+    const borderCol = mainTheme.borderColor || 'rgba(196, 181, 253, 0.35)';
     let pane = tabStack.querySelector('#agy-byom-inline-pane');
     if (!pane) {
       pane = document.createElement('div');
       pane.id = 'agy-byom-inline-pane';
-      pane.className = 'w-full bg-transparent h-full p-3 gap-2';
+      pane.className = 'w-full bg-transparent h-full overflow-y-auto';
       pane.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px;flex-shrink:0;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-size:15px;font-weight:600;color:#f4f4f5;">BYOM Studio</span>
-            <span style="font-size:11px;color:#a1a1aa;">${BYOM_STUDIO_URL}</span>
+        <div class="p-6 flex flex-col gap-4 w-full max-w-2xl mx-auto" style="color:#f4f4f5;">
+          <div>
+            <h2 style="margin:0 0 4px 0;font-size:20px;font-weight:600;color:#f4f4f5;">BYOM Studio</h2>
+            <div style="font-size:13px;color:#a1a1aa;">Quick launcher for your local agy-byom gateway &amp; model control plane.</div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button type="button" id="agy-byom-reload-btn" style="padding:4px 10px;border-radius:7px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#f4f4f5;font-size:11.5px;cursor:pointer;">Reload</button>
-            <button type="button" id="agy-byom-ext-btn" style="padding:4px 10px;border-radius:7px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#f4f4f5;font-size:11.5px;cursor:pointer;">Open in Browser</button>
+          <div style="background:${cardBg};border:1px solid ${borderCol};border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:13px;color:#d4d4d8;line-height:1.55;">
+              BYOM Studio blocks cross-origin iframe embedding for security, so open it directly in the native Antigravity Side Panel or in your browser:
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="button" id="agy-byom-sidepanel-btn" style="padding:8px 16px;border-radius:9px;background:${mainTheme.primary || '#c4b5fd'};color:#090d16;font-weight:600;font-size:13px;border:none;cursor:pointer;">Open BYOM Side Panel</button>
+              <button type="button" id="agy-byom-browser-btn" style="padding:8px 16px;border-radius:9px;background:rgba(255,255,255,0.08);border:1px solid ${borderCol};color:#f4f4f5;font-weight:500;font-size:13px;cursor:pointer;">Open in Browser (127.0.0.1:24180/studio)</button>
+            </div>
+            <div style="font-size:11.5px;color:#a1a1aa;">
+              Endpoint: <code style="color:#e2e8f0;">${BYOM_STUDIO_URL}</code>
+            </div>
           </div>
         </div>
-        <iframe id="agy-byom-iframe" src="${BYOM_STUDIO_URL}" style="flex:1;width:100%;height:100%;min-height:420px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;background:#0b0f1a;"></iframe>
       `;
       tabStack.appendChild(pane);
-      pane.querySelector('#agy-byom-reload-btn')?.addEventListener('click', () => {
-        const fr = pane.querySelector('#agy-byom-iframe');
-        if (fr) fr.src = `${BYOM_STUDIO_URL}?t=${Date.now()}`;
-      });
-      pane.querySelector('#agy-byom-ext-btn')?.addEventListener('click', () => {
+      pane.querySelector('#agy-byom-sidepanel-btn')?.addEventListener('click', () => openByomSidePanel(modal));
+      pane.querySelector('#agy-byom-browser-btn')?.addEventListener('click', () => {
         try { window.open(BYOM_STUDIO_URL, '_blank', 'noopener'); } catch {}
       });
     }
-    pane.style.display = 'flex';
+    pane.style.display = 'block';
     return true;
   }
 
