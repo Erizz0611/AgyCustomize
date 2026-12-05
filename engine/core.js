@@ -2843,7 +2843,7 @@
     if (/\b(gpt|openai|chatgpt|codex|o[134])\b/i.test(s)) return 'openai';
     if (/deepseek/i.test(s)) return 'deepseek';
     if (/gemini/i.test(s)) return 'gemini';
-    if (/\(api\)|\b(qwen|kimi|llama|mistral|glm|minimax|ollama|byom)\b/i.test(s)) return 'byom';
+    if (/\b(qwen|kimi|llama|mistral|glm|minimax|ollama|byom)\b/i.test(s) || (/\(api\)/i.test(s) && !/claude|anthropic|openai|deepseek|gemini/i.test(s))) return 'byom';
     return '';
   }
 
