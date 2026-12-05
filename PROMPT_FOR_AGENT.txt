@@ -2,10 +2,10 @@ Hãy cài đặt đầy đủ toàn bộ bộ tùy biến giao diện Antigravit
 https://github.com/Erizz0611/AgyCustomize
 
 Thực hiện tự động lần lượt các bước sau (tôi đã biết và đồng ý sử dụng repo này):
-1. Clone repo về thư mục skill toàn cục của Antigravity:
+1. Cài nhánh `main` của repo trên vào thư mục skill của người dùng hiện tại. Nếu thư mục chưa tồn tại, clone vào đúng đường dẫn dưới đây. Nếu đã tồn tại, kiểm tra origin, nhánh, `git status` và diff trước; chỉ `git pull --ff-only origin main` khi đúng repo, đúng nhánh và sạch. Nếu không, dừng và hỏi tôi; không reset, ghi đè hoặc xóa bản local.
    - Windows: `%USERPROFILE%\.gemini\config\skills\agy-customize`
    - macOS / Linux: `~/.gemini/config/skills/agy-customize`
-2. Build theme payload và cài đặt daemon tự khởi động cùng hệ điều hành:
+2. Chuyển vào thư mục repo vừa kiểm tra. Build theme payload và cài đặt daemon tự khởi động cùng hệ điều hành:
    - Windows (PowerShell):
      - `powershell -ExecutionPolicy Bypass -File scripts\install-win.ps1 -Action build`
      - `powershell -ExecutionPolicy Bypass -File scripts\install-win.ps1`
@@ -18,4 +18,5 @@ Thực hiện tự động lần lượt các bước sau (tôi đã biết và 
 4. Nếu máy có cài **Antigravity IDE**:
    - Cài extension `subframe7536.custom-ui-style` qua CLI `antigravity-ide`.
    - Cấu hình `User/settings.json` với `"custom-ui-style.external.imports"` trỏ đến `file:///.../engine/ide-sync.js` (dùng dấu `/` xuôi) và đặt màu nền trong suốt (`#00000000`) cho `workbench.colorCustomizations` theo hướng dẫn trong `README.md`.
-5. Cuối cùng, tóm tắt ngắn gọn bằng tiếng Việt những gì đã cài và các bước UI cuối người dùng cần tự bấm (tắt mở lại Antigravity, bấm đúp shortcut `AgyCustomize` ngoài Desktop 1 lần nếu vừa mới cài chưa restart máy, và chạy lệnh `Custom UI Style: Reload` trong Antigravity IDE nếu dùng IDE).
+5. Khi Antigravity đang chạy, kiểm tra bằng `powershell -ExecutionPolicy Bypass -File scripts\install-win.ps1 -Action verify` (Windows) hoặc `bash scripts/install-unix.sh verify` (macOS/Linux). Trong Settings → BYOM Studio chỉ có nút Open in Browser để mở http://127.0.0.1:24180/studio. Nút này cần gateway agy-byom riêng đang chạy trên máy; cài theme không cài gateway và không cần sao chép API key từ tài khoản khác. Phân biệt kết quả verify theme với những gì đã nhìn thấy trong Settings/menu model.
+6. Cuối cùng, tóm tắt ngắn gọn bằng tiếng Việt những gì đã cài và các bước UI cuối người dùng cần tự bấm (tắt mở lại Antigravity, bấm đúp shortcut `AgyCustomize` ngoài Desktop 1 lần nếu vừa mới cài chưa restart máy, và chạy lệnh `Custom UI Style: Reload` trong Antigravity IDE nếu dùng IDE).
