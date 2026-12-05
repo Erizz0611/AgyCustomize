@@ -1072,6 +1072,62 @@
       #agy-quota-tooltip .agy-qt-cost-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 3px; font-size: 10.5px; color: ${uiMutedInk}; opacity: 0.85; font-variant-numeric: tabular-nums; }
       #agy-quota-tooltip .agy-qt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 5px; padding-top: 5px; font-size: 10.5px; color: ${uiMutedInk}; opacity: 0.78; border-top: 1px solid ${softLine}; }
       #agy-quota-tooltip .agy-qt-speed { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+      :root {
+        --agy-micon-claude: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23D97757' stroke-width='2.1' stroke-linecap='round'%3E%3Cline x1='12' y1='2.5' x2='12' y2='21.5'/%3E%3Cline x1='2.5' y1='12' x2='21.5' y2='12'/%3E%3Cline x1='5.3' y1='5.3' x2='18.7' y2='18.7'/%3E%3Cline x1='18.7' y1='5.3' x2='5.3' y2='18.7'/%3E%3Cline x1='8.4' y1='3.2' x2='15.6' y2='20.8'/%3E%3Cline x1='15.6' y1='3.2' x2='8.4' y2='20.8'/%3E%3Cline x1='3.2' y1='8.4' x2='20.8' y2='15.6'/%3E%3Cline x1='20.8' y1='8.4' x2='3.2' y2='15.6'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.3' fill='%23D97757'/%3E%3C/svg%3E");
+        --agy-micon-openai: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310a37f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 3.5v8.5l7.4 4.2M12 12l-7.4 4.2M12 12V20.5M4.6 7.8L12 12l7.4-4.2'/%3E%3C/svg%3E");
+        --agy-micon-deepseek: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%234D6BFE' d='M19.5 11.2c-1.4-.3-2.6.2-3.4.9-.9-2.7-3.4-4.6-6.4-4.6-3.7 0-6.7 3-6.7 6.7 0 2.9 1.9 5.4 4.5 6.3 1.2.4 2.8.5 4.4.1 2.5-.6 4.4-2.5 5.2-4.8 1.2.3 2.7-.2 3.4-1.3.4-.6.1-1.3-.4-1.5.5-.5.4-1.5-.6-1.8z'/%3E%3Ccircle cx='9.5' cy='12.8' r='1.3' fill='%23ffffff'/%3E%3C/svg%3E");
+        --agy-micon-gemini: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234285F4'/%3E%3Cstop offset='50%25' stop-color='%239B72CB'/%3E%3Cstop offset='100%25' stop-color='%23D96570'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z'/%3E%3C/svg%3E");
+        --agy-micon-byom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c4b5fd' d='M13 2L4.5 13.5h6L9.5 22l9.5-11.5h-6L13 2z'/%3E%3C/svg%3E");
+      }
+      [data-agy-micon-slot] {
+        background-size: 14px 14px !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+      }
+      [data-agy-micon-slot="claude"] { background-image: var(--agy-micon-claude) !important; }
+      [data-agy-micon-slot="openai"] { background-image: var(--agy-micon-openai) !important; }
+      [data-agy-micon-slot="deepseek"] { background-image: var(--agy-micon-deepseek) !important; }
+      [data-agy-micon-slot="gemini"] { background-image: var(--agy-micon-gemini) !important; }
+      [data-agy-micon-slot="byom"] { background-image: var(--agy-micon-byom) !important; }
+
+      [data-agy-micon-row] { position: relative !important; }
+      [data-agy-micon-row]::before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        transform: translateY(-50%);
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        pointer-events: none;
+      }
+      [data-agy-micon-row="claude"]::before { background-image: var(--agy-micon-claude); }
+      [data-agy-micon-row="openai"]::before { background-image: var(--agy-micon-openai); }
+      [data-agy-micon-row="deepseek"]::before { background-image: var(--agy-micon-deepseek); }
+      [data-agy-micon-row="gemini"]::before { background-image: var(--agy-micon-gemini); }
+      [data-agy-micon-row="byom"]::before { background-image: var(--agy-micon-byom); }
+
+      [data-agy-micon-inline]::before {
+        content: "";
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        margin-right: 5px;
+        flex-shrink: 0;
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        vertical-align: -2px;
+      }
+      [data-agy-micon-inline="claude"]::before { background-image: var(--agy-micon-claude); }
+      [data-agy-micon-inline="openai"]::before { background-image: var(--agy-micon-openai); }
+      [data-agy-micon-inline="deepseek"]::before { background-image: var(--agy-micon-deepseek); }
+      [data-agy-micon-inline="gemini"]::before { background-image: var(--agy-micon-gemini); }
+      [data-agy-micon-inline="byom"]::before { background-image: var(--agy-micon-byom); }
     `;
 
     syncTitleBarOverlay(st);
@@ -2780,11 +2836,73 @@
     document.getElementById('agy-quota-tooltip')?.remove();
   }
 
+  function detectModelIconKind(text) {
+    const s = String(text || '').trim();
+    if (!s || s.length > 96) return '';
+    if (/claude|anthropic/i.test(s)) return 'claude';
+    if (/\b(gpt|openai|chatgpt|codex|o[134])\b/i.test(s)) return 'openai';
+    if (/deepseek/i.test(s)) return 'deepseek';
+    if (/gemini/i.test(s)) return 'gemini';
+    if (/\(api\)|\b(qwen|kimi|llama|mistral|glm|minimax|ollama|byom)\b/i.test(s)) return 'byom';
+    return '';
+  }
+
+  function hasLeftIconEl(container, rect) {
+    const media = container.querySelectorAll('svg, img');
+    for (let i = 0; i < media.length; i += 1) {
+      const r = media[i].getBoundingClientRect();
+      if (r.width >= 10 && r.height >= 10 && (r.left - rect.left) < 42) return true;
+    }
+    return false;
+  }
+
+  function syncModelIcons() {
+    document.querySelectorAll('[data-testid="model-selector-trigger"]').forEach((btn) => {
+      const txt = (btn.textContent || '').trim();
+      const kind = detectModelIconKind(txt);
+      const rect = btn.getBoundingClientRect();
+      if (!kind || !rect.width || hasLeftIconEl(btn, rect)) {
+        if (btn.dataset.agyMiconInline) delete btn.dataset.agyMiconInline;
+        return;
+      }
+      if (btn.dataset.agyMiconInline !== kind) btn.dataset.agyMiconInline = kind;
+    });
+
+    const popups = document.querySelectorAll('[role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .bg-popover');
+    if (!popups.length) return;
+    popups.forEach((pop) => {
+      if (!pop.offsetParent && pop.getBoundingClientRect().height === 0) return;
+      const items = pop.querySelectorAll('[role="menuitem"], [role="option"], [role="menuitemradio"], button');
+      items.forEach((item) => {
+        const txt = (item.textContent || '').trim();
+        if (!txt || /^orchestrator\b/i.test(txt)) return;
+        const kind = detectModelIconKind(txt);
+        if (!kind) return;
+        const rect = item.getBoundingClientRect();
+        if (rect.width < 80 || rect.height < 18) return;
+        if (hasLeftIconEl(item, rect)) return;
+
+        const slot = Array.from(item.querySelectorAll('span, div')).find((s) => {
+          if (s.children.length > 0 || (s.textContent || '').trim()) return false;
+          const sr = s.getBoundingClientRect();
+          return sr.width >= 10 && sr.width <= 26 && sr.height >= 10 && (sr.left - rect.left) < 42;
+        });
+        if (slot) {
+          if (slot.dataset.agyMiconSlot !== kind) slot.dataset.agyMiconSlot = kind;
+          if (item.dataset.agyMiconRow) delete item.dataset.agyMiconRow;
+        } else if (item.dataset.agyMiconRow !== kind) {
+          item.dataset.agyMiconRow = kind;
+        }
+      });
+    });
+  }
+
   function tick(needsMetrics = false) {
     if (document.querySelector('.settings-modal-container')) injectSettingsModalNavTab();
     if (document.querySelector('.agy-shell .bg-sidebar .overflow-y-auto:not([data-agy-scroll-bound])')) hookSidebarScroll();
     syncPageFlags();
     ensureQuotaWidgets();
+    syncModelIcons();
     syncTurnCompletion();
     if (needsMetrics) hookShellMetrics();
   }
